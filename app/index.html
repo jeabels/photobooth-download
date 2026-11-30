@@ -167,7 +167,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
         <a class="btn ghost" href="#versions">Compare versions</a>
       </div>
       <div class="facts">
-        <div><b>12 versions</b>attended or self-service</div>
+        <div><b>13 versions</b>attended or self-service</div>
         <div><b>Any printer</b>receipt or photo paper</div>
         <div><b>Your brand</b>themes, header, live wallpaper</div>
       </div>
@@ -187,6 +187,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
         <button type="button" data-demo="demo-selphy/" aria-pressed="false">V10 · Colour (SELPHY)</button>
         <button type="button" data-demo="demo-brother/" aria-pressed="false">V11 · Receipt + Colour (Brother)</button>
         <button type="button" data-demo="demo-bayad/" aria-pressed="false">V12 · Bayad Gate</button>
+        <button type="button" data-demo="demo-camera/" aria-pressed="false">V13 · Real camera</button>
       </div>
       <div class="tablet">
         <div class="screen" id="screen">
@@ -204,7 +205,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
 <section class="band" id="versions">
   <div class="wrap">
     <h2>Six versions. Pick the one that fits your booth.</h2>
-    <p class="intro">All of them have the core booth: layouts, stickers, printing, QR digital copies, sales and event mode. Version 1.5 is Version 1 printing on stickers (Phomemo PM-241-BT), Version 3 is the newest app, Version 4 is the same app under your own name, Version 5 adds voucher codes to cash and GCash, Version 6 adds colour prints on a DNP DS620A or a Canon SELPHY CP1500, Version 7 is made for events: colour prints plus a video guest book, Version 8 is the video guest book on its own, with no printer, Version 9 runs on a Windows computer and prints on any Epson printer, old models too, Version 10 is a colour photo booth for the Canon SELPHY CP1500 or CP1300, Version 11 is Version 6 with its colour prints on a Brother DCP-T420W ink-tank printer over Wi-Fi, and Version 12 is Version 2 with payments through your Bayad Gate merchant account.</p>
+    <p class="intro">All of them have the core booth: layouts, stickers, printing, QR digital copies, sales and event mode. Version 1.5 is Version 1 printing on stickers (Phomemo PM-241-BT), Version 3 is the newest app, Version 4 is the same app under your own name, Version 5 adds voucher codes to cash and GCash, Version 6 adds colour prints on a DNP DS620A or a Canon SELPHY CP1500, Version 7 is made for events: colour prints plus a video guest book, Version 8 is the video guest book on its own, with no printer, Version 9 runs on a Windows computer and prints on any Epson printer, old models too, Version 10 is a colour photo booth for the Canon SELPHY CP1500 or CP1300, Version 11 is Version 6 with its colour prints on a Brother DCP-T420W ink-tank printer over Wi-Fi, and Version 12 is Version 2 with payments through your Bayad Gate merchant account, and Version 13 is Version 6 with photos from a real camera (Canon or Sony on USB, or any camera through a capture card).</p>
     <div class="versions">
       <div class="version">
         <span class="tag">Version 1</span>
@@ -377,6 +378,18 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
         <p class="for"><b>Best for</b> unattended receipt booths that already use Bayad Gate.</p>
         <a class="btn ghost small" href="demo-bayad/" target="_blank" rel="noopener">Try Version 12</a>
       </div>
+      <div class="version">
+        <span class="tag">Version 13</span>
+        <h3>Receipt + Colour · real camera</h3>
+        <ul>
+          <li>Everything in Version 6: receipt strips and colour prints (DNP DS620A or Canon SELPHY), chosen by the guest after Start</li>
+          <li>Photos from a <b>real camera</b> instead of the tablet's: choose in Settings → Booth mode → Camera</li>
+          <li><b>Canon or Sony on the USB cable:</b> live view on the screen, and every shot is the camera's own photo</li>
+          <li><b>Any brand through an HDMI capture card</b> (on tablets that accept USB cameras), or simply the tablet camera</li>
+        </ul>
+        <p class="for"><b>Best for</b> premium booths that want DSLR-quality photos with receipt and colour prints.</p>
+        <a class="btn ghost small" href="demo-camera/" target="_blank" rel="noopener">Try Version 13</a>
+      </div>
     </div>
   </div>
 </section>
@@ -438,6 +451,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
               <label><input type="radio" name="edition" value="selphy"><span>Version 10 · Colour (Canon SELPHY)<small>colour prints on a SELPHY CP1500 or CP1300</small></span></label>
               <label><input type="radio" name="edition" value="brother"><span>Version 11 · Receipt + Colour (Brother)<small>thermal printer &amp; Brother DCP-T420W</small></span></label>
               <label><input type="radio" name="edition" value="bayad"><span>Version 12 · Bayad Gate<small>no attendant, payments through your Bayad Gate account</small></span></label>
+              <label><input type="radio" name="edition" value="dslr"><span>Version 13 · Receipt + Colour, real camera<small>Canon / Sony on USB, or a capture card</small></span></label>
             </div>
           </div>
           <div id="brand-box" hidden>
