@@ -25,7 +25,13 @@ p{color:var(--sub);font-size:17px;line-height:1.5;margin:0}
   <p id="text">Thank you! Look at the photo booth screen: your session starts by itself.</p>
 </div>
 <script>
-  if (new URLSearchParams(location.search).get('paid') === '0'){
+  const paid = new URLSearchParams(location.search).get('paid');
+  if (paid === 'wait'){
+    document.getElementById('icon').textContent = '…';
+    document.getElementById('title').textContent = 'Checking your payment';
+    document.getElementById('text').textContent = 'Look at the photo booth screen: your session starts by itself once your payment is confirmed.';
+  }
+  if (paid === '0'){
     document.getElementById('card').className = 'card bad';
     document.getElementById('icon').textContent = '!';
     document.getElementById('title').textContent = 'Payment not completed';
