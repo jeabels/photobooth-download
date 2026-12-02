@@ -248,6 +248,27 @@ h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-heigh
 .bk-wrap:hover{border-color:var(--brand-2)}
 .bk-acts{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
 .bk-acts .btn{flex:1}
+/* ---- calendar tab ---- */
+.acal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.acal-bar select{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;max-width:100%}
+.acal-nav{display:flex;align-items:center;gap:8px}
+.acal-nav b{min-width:130px;text-align:center;font-weight:800}
+.acal-nav button{appearance:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.acal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+.acal .wd{text-align:center;font-size:11.5px;font-weight:700;color:var(--sub)}
+.aday{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:64px;padding:5px 3px;display:flex;flex-direction:column;align-items:stretch;gap:2px;cursor:pointer;text-align:left;font:inherit;min-width:0}
+.aday b{font-size:13px;font-weight:800;padding-left:2px}
+.aday{padding:5px 2px}
+.aday i{font-style:normal;font-size:9.5px;font-weight:700;line-height:1.2;padding:1px 2px;border-radius:5px;background:var(--info-soft);color:var(--info);text-align:center;overflow-wrap:anywhere}
+.aday i.out{background:var(--good-soft);color:var(--good)}
+.aday i.more{background:none;color:var(--sub);padding:0 2px}
+.aday.full{border-color:var(--bad)}
+.aday.past{opacity:.55}
+.aday.today{outline:2px solid var(--brand-2);outline-offset:-2px}
+.aday.sel{box-shadow:0 0 0 2px var(--ink) inset}
+.acal-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12.5px;color:var(--sub)}
+.acal-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+@media (min-width:700px){ .aday{min-height:84px;padding:5px 4px} .aday i{font-size:11px;text-align:left;padding:1px 5px} }
 .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 .stage{appearance:none;text-align:left;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:1px}
 .stage b{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:22px;line-height:1.1}
@@ -371,12 +392,27 @@ h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-heigh
   <div id="app" hidden>
     <p class="notice" id="pausedNote" hidden></p>
     <div class="tabs">
-      <div class="seg" role="group" aria-label="View"><button type="button" data-tab="list" aria-pressed="true">Renter forms</button><button type="button" data-tab="dash" aria-pressed="false">Most rented</button><button type="button" data-tab="rates" aria-pressed="false">Rates</button></div>
+      <div class="seg" role="group" aria-label="View"><button type="button" data-tab="list" aria-pressed="true">Forms</button><button type="button" data-tab="cal" aria-pressed="false">Calendar</button><button type="button" data-tab="dash" aria-pressed="false">Most rented</button><button type="button" data-tab="rates" aria-pressed="false">Rates</button></div>
       <span class="spacer"></span>
       <span class="loadbar" id="loadbar" role="status"></span>
     </div>
 
     <!-- dashboard -->
+    <section id="calTab" hidden>
+      <section class="card">
+        <div class="acal-bar">
+          <select id="acUnit" aria-label="Phone"><option value="">All phones</option></select>
+          <div class="acal-nav"><button type="button" id="acPrev" aria-label="Previous month">‹</button><b id="acTitle"></b><button type="button" id="acNext" aria-label="Next month">›</button></div>
+        </div>
+        <div id="acGrid"></div>
+        <div class="acal-legend"><span><i style="background:var(--info-soft)"></i>Booked</span><span><i style="background:var(--good-soft)"></i>Pick-up day</span><span><i style="border:1.5px solid var(--bad)"></i>Every phone booked</span></div>
+      </section>
+      <section class="card" style="margin-top:12px">
+        <div class="chart-head"><div><h2 id="acDayTitle">Bookings</h2><p id="acDaySub">Tap a day to see who has which phone.</p></div></div>
+        <div class="list" id="acDay"></div>
+      </section>
+    </section>
+
     <section id="dash" hidden>
       <div class="ops">
         <button class="op" type="button" data-go="Upcoming"><b id="nUp"></b><span>Upcoming pick-ups</span></button>
@@ -747,13 +783,77 @@ h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-heigh
   function setTab(t){
     tab = t;
     document.querySelectorAll('[data-tab]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.tab === t); });
-    $('dash').hidden = t !== 'dash'; $('list').hidden = t !== 'list'; $('rates').hidden = t !== 'rates';
+    $('dash').hidden = t !== 'dash'; $('list').hidden = t !== 'list'; $('rates').hidden = t !== 'rates'; $('calTab').hidden = t !== 'cal';
     render();
   }
   document.querySelectorAll('[data-tab]').forEach(function(b){ b.addEventListener('click', function(){ setTab(b.dataset.tab); }); });
   document.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click', function(){ chip = b.dataset.go; setTab('list'); }); });
 
-  function render(){ scopeNote(); if(tab === 'dash') renderDash(); else if(tab === 'rates') renderRates(); else renderList(); }
+  function render(){ scopeNote(); if(tab === 'dash') renderDash(); else if(tab === 'rates') renderRates(); else if(tab === 'cal') renderACal(); else renderList(); }
+
+  /* ---- calendar: which phone is booked on which day, and by whom ---- */
+  var acal = { y: 0, m: 0, sel: '', unit: '' };
+  var AC_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  /* A short name for a phone, e.g. 17PM, 16 Pro, 13PM Blue, 13 #Z1. */
+  function shortUnit(id, text){
+    var u = unitOf(id); if(!u) return text || id || '?';
+    var base = function(x){ return x.name.replace(/^iPhone\s*/i, '').replace(/\s*Pro\s*Max\b/i, 'PM').trim(); }, b = base(u);
+    if(DATA.units.filter(function(x){ return base(x) === b; }).length < 2) return b;
+    var tag = (u.detail.match(/#\w+/) || [])[0] || (u.detail.split('·').pop().trim().split(/\s+/).pop() || '');
+    return (b + ' ' + tag).trim();
+  }
+  /* Bookings (not cancelled) that have the phone on a Manila calendar day. */
+  function bookedOn(ds){
+    var a = Date.parse(ds + 'T00:00:00+08:00'), z = a + 864e5;
+    return DATA.bookings.filter(function(b){
+      return b.status !== 'Cancelled' && b.start && b.end && (!acal.unit || b.unitId === acal.unit) && Date.parse(b.start) < z && a < Date.parse(b.end);
+    }).sort(function(p, q){ return Date.parse(p.start) - Date.parse(q.start); });
+  }
+  function renderACal(){
+    var t = today();
+    if(!acal.y){ acal.y = +t.slice(0, 4); acal.m = +t.slice(5, 7) - 1; }
+    var sel = $('acUnit'), keep = acal.unit; sel.innerHTML = '';
+    var o0 = el('option', '', 'All phones'); o0.value = ''; sel.appendChild(o0);
+    DATA.units.forEach(function(u){ var o = el('option', '', u.name + (u.detail ? ' · ' + u.detail : '')); o.value = u.id; sel.appendChild(o); });
+    sel.value = keep; if(sel.value !== keep) acal.unit = '';
+    $('acTitle').textContent = AC_MONTHS[acal.m] + ' ' + acal.y;
+    var first = new Date(Date.UTC(acal.y, acal.m, 1)), dow = first.getUTCDay(), days = new Date(Date.UTC(acal.y, acal.m + 1, 0)).getUTCDate();
+    var grid = el('div', 'acal'), all = DATA.units.length;
+    ['S','M','T','W','T','F','S'].forEach(function(w){ grid.appendChild(el('div', 'wd', w)); });
+    for(var i = 0; i < dow; i++) grid.appendChild(el('div'));
+    for(var d = 1; d <= days; d++){
+      (function(ds, d){
+        var on = bookedOn(ds), units = {};
+        on.forEach(function(b){ units[b.unitId || b.unit] = 1; });
+        var full = !acal.unit && all && Object.keys(units).length >= all;
+        var c = el('button', 'aday' + (ds < t ? ' past' : '') + (ds === t ? ' today' : '') + (ds === acal.sel ? ' sel' : '') + (full ? ' full' : ''));
+        c.type = 'button'; c.appendChild(el('b', '', d));
+        var max = window.innerWidth >= 700 ? 4 : 3, shown = on.length > max ? on.slice(0, max - 1) : on;
+        shown.forEach(function(b){
+          var tag = el('i', mday(b.start) === ds ? 'out' : '', acal.unit ? (b.name || b.ref) : shortUnit(b.unitId, b.unit));
+          tag.title = shortUnit(b.unitId, b.unit) + ' · ' + (b.name || b.ref); c.appendChild(tag);
+        });
+        if(on.length > shown.length) c.appendChild(el('i', 'more', '+' + (on.length - shown.length) + (window.innerWidth >= 700 ? ' more' : '')));
+        c.setAttribute('aria-label', dayLabel(ds, { weekday:'long', month:'long', day:'numeric' }) + ': ' + (on.length ? on.map(function(b){ return shortUnit(b.unitId, b.unit) + ' ' + (b.name || ''); }).join(', ') : 'nothing booked'));
+        c.addEventListener('click', function(){ acal.sel = ds; renderACal(); });
+        grid.appendChild(c);
+      })(acal.y + '-' + String(acal.m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), d);
+    }
+    $('acGrid').innerHTML = ''; $('acGrid').appendChild(grid);
+    var box = $('acDay'); box.innerHTML = '';
+    var ds = acal.sel || (t.slice(0, 7) === acal.y + '-' + String(acal.m + 1).padStart(2, '0') ? t : '');
+    if(!ds){ $('acDayTitle').textContent = 'Bookings'; $('acDaySub').textContent = 'Tap a day to see who has which phone.'; return; }
+    var on = bookedOn(ds);
+    $('acDayTitle').textContent = dayLabel(ds, { weekday:'long', month:'long', day:'numeric' });
+    $('acDaySub').textContent = on.length ? plural(on.length, 'phone') + ' booked' + (acal.unit ? '' : ' of ' + all) + '. Tap one to see the renter\'s form.' : 'Nothing booked' + (acal.unit ? ' for this phone.' : '. Every phone is free.');
+    on.forEach(function(b){
+      var lead = mday(b.start) === ds ? 'Pick-up ' + clock(b.start) : mday(b.end) === ds ? 'Return ' + clock(b.end) : 'Out all day';
+      box.appendChild(card(b, lead));
+    });
+  }
+  $('acUnit').addEventListener('change', function(){ acal.unit = this.value; renderACal(); });
+  $('acPrev').addEventListener('click', function(){ acal.m--; if(acal.m < 0){ acal.m = 11; acal.y--; } acal.sel = ''; renderACal(); });
+  $('acNext').addEventListener('click', function(){ acal.m++; if(acal.m > 11){ acal.m = 0; acal.y++; } acal.sel = ''; renderACal(); });
 
   /* ---- most rented: how often each unit went out (not money: sales are kept in Excel) ---- */
   var BLOCKING = ['Pending', 'Confirmed'];
