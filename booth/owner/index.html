@@ -3,15 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snaps Studio · Owner</title>
+<title>RESIBOOTH · Owner</title>
+<link rel="icon" href="../brand/logo.webp">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F3EFE7">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wdth,wght@62.5..100,400..700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ============================================================================
-   Snaps Studio — owner page: upload proof and feedback for the website.
+   RESIBOOTH by Snaps Studio — owner page: change the website, upload proof and feedback.
 
    Uploads go to your Google Sheet (booth/google-sheet/Code.gs), which keeps the
    files in your Drive, and the website shows them. The page finds the sheet's
@@ -19,16 +20,16 @@
    To take something off the website, set "Show on website" to No in the sheet.
    ========================================================================== */
 :root{
-  --paper:#F3EFE7; --paper-2:#E9E3D7; --card:#FFFFFF; --ink:#171512; --sub:#69625A; --line:rgba(23,21,18,.13);
-  --accent:#C8392B; --good:#2F6B4A;
-  --display:'Bricolage Grotesque','Manrope',system-ui,sans-serif;
-  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+  --paper:#FBF6F6; --paper-2:#F3E7E7; --card:#FFFFFF; --ink:#1F1515; --sub:#6F6262; --line:rgba(139,20,20,.16);
+  --accent:#8B1414; --good:#2F6B4A;
+  --display:'Noto Serif Display',Didot,Georgia,serif;
+  --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'Montserrat',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--paper:#16140F;--paper-2:#211E18;--card:#1E1B16;--ink:#F2EEE6;--sub:#AFA69A;--line:rgba(242,238,230,.14);--accent:#E8594A;--good:#6FBF8E}
+  :root:not([data-theme="light"]){--paper:#150E0E;--paper-2:#2A1C1C;--card:#211717;--ink:#F7EFEF;--sub:#C1AEAE;--line:rgba(247,239,239,.14);--accent:#D9706B;--good:#6FBF8E}
 }
-:root[data-theme="dark"]{--paper:#16140F;--paper-2:#211E18;--card:#1E1B16;--ink:#F2EEE6;--sub:#AFA69A;--line:rgba(242,238,230,.14);--accent:#E8594A;--good:#6FBF8E}
+:root[data-theme="dark"]{--paper:#150E0E;--paper-2:#2A1C1C;--card:#211717;--ink:#F7EFEF;--sub:#C1AEAE;--line:rgba(247,239,239,.14);--accent:#D9706B;--good:#6FBF8E}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);
@@ -36,7 +37,7 @@ body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);
 main{max-width:620px;margin:0 auto;display:grid;gap:20px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font:800 clamp(28px,6vw,38px)/1.05 var(--display);letter-spacing:-.02em}
+h1{font-family:var(--display);font-stretch:62.5%;font-weight:600;font-size:clamp(36px,8vw,48px);line-height:1;color:var(--accent)}
 header a{font-size:14px;font-weight:700;color:var(--sub)}
 .lead{color:var(--sub)}
 .card{background:var(--card);border-radius:22px;padding:24px;display:grid;gap:16px}
@@ -52,12 +53,26 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 .btn.accent{background:var(--accent);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn[disabled]{opacity:.5;cursor:default}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--paper-2);border-radius:18px;padding:6px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--paper-2);border-radius:18px;padding:6px}
 .tabs button{border:0;background:transparent;border-radius:13px;padding:12px;font:700 15px var(--sans);color:var(--sub);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px var(--sans);cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+h2{font-family:var(--display);font-stretch:62.5%;font-weight:600;font-size:30px;line-height:1;color:var(--accent)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatches button{width:36px;height:36px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink)}
+.swatches input[type=color]{width:44px;height:40px;padding:2px;border-radius:10px}
+.logo-row{display:flex;align-items:center;gap:14px}
+.logo-row img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.pk{border:1.5px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.pk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pk-head b{font-family:var(--display);font-stretch:62.5%;font-weight:600;font-size:24px;color:var(--accent)}
+.checks{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.checks label{display:flex;gap:8px;align-items:center}
+.checks input{width:18px;height:18px;accent-color:var(--accent)}
+.sticky{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));display:grid;gap:8px;background:var(--card);border-radius:18px;padding:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)}
 .rate{display:flex;gap:4px}
 .rate button{border:0;background:none;font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
 .rate button.on{color:var(--accent)}
@@ -82,10 +97,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 <body>
 <main>
   <header>
-    <h1>Upload proof &amp; feedback</h1>
+    <h1>Owner page</h1>
     <a href="../#proof">View the website ↗</a>
   </header>
-  <p class="lead">What you upload here appears on the website's Proof and Feedback sections within a minute.</p>
+  <p class="lead">Change your website and upload proof and feedback. Changes show on the website within a minute.</p>
 
   <p class="card note err" id="no-sheet" hidden>The website isn't connected to your Google Sheet yet. Follow booth/google-sheet/SETUP.md, then put the sheet's link in <b>sheet:</b> in the STUDIO block of booth/index.html.</p>
 
@@ -104,6 +119,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
     <div class="tabs" role="tablist" aria-label="What are you uploading?">
       <button type="button" role="tab" aria-selected="true" data-tab="proof" id="tab-proof">Proof</button>
       <button type="button" role="tab" aria-selected="false" data-tab="feedback" id="tab-feedback">Feedback</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="site" id="tab-site">Website</button>
     </div>
 
     <form class="card" id="form" style="margin-top:16px" novalidate>
@@ -156,6 +172,52 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
       <button class="btn accent" type="submit" id="send">Upload to website</button>
       <p class="note" id="note" role="status" aria-live="polite"></p>
     </form>
+    <!-- website settings -->
+    <form id="site" style="margin-top:16px;display:grid;gap:16px" novalidate hidden>
+      <div class="card">
+        <h2>Brand</h2>
+        <div class="logo-row">
+          <img id="s-logo-img" src="../brand/logo.webp" alt="Your logo">
+          <div style="display:grid;gap:6px">
+            <label class="btn ghost" style="padding:10px 16px;font-size:14px;position:relative;overflow:hidden">Change logo<input type="file" id="s-logo" accept="image/*" style="position:absolute;inset:0;opacity:0"></label>
+            <span class="note">Square picture works best.</span>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="s-brand">Brand name</label><input id="s-brand" maxlength="40"></div>
+          <div class="field"><label for="s-line">Line under it</label><input id="s-line" maxlength="60"></div>
+        </div>
+        <div class="field"><label for="s-tagline">Tagline</label><input id="s-tagline" maxlength="120"></div>
+        <div class="field"><label for="s-announce">Announcement strip <span class="note">(empty hides it)</span></label><input id="s-announce" maxlength="160" placeholder="e.g. Holiday sale: ₱2,000 off until Dec 31"></div>
+        <div class="field">
+          <span class="lbl" id="s-color-l">Main colour</span>
+          <div class="swatches" id="swatches" role="group" aria-labelledby="s-color-l"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Booths &amp; prices</h2>
+        <div id="pk-list" style="display:grid;gap:14px"></div>
+        <button type="button" class="btn ghost" id="pk-add">+ Add a booth</button>
+        <div class="field"><label for="s-note">Note under the prices</label><input id="s-note" maxlength="200"></div>
+      </div>
+
+      <div class="card">
+        <h2>Contact</h2>
+        <div class="row">
+          <div class="field"><label for="s-mobile">Mobile</label><input id="s-mobile" type="tel" maxlength="20"></div>
+          <div class="field"><label for="s-ig">Instagram <span class="note">(without @)</span></label><input id="s-ig" maxlength="40"></div>
+        </div>
+        <div class="field"><label for="s-fb">Facebook page link</label><input id="s-fb" type="url" maxlength="200"></div>
+        <div class="field"><label for="s-msg">Messenger page id or username</label><input id="s-msg" maxlength="60"></div>
+      </div>
+
+      <div class="sticky">
+        <button class="btn accent" type="submit" id="s-save">Save website</button>
+        <p class="note" id="s-note-msg" role="status" aria-live="polite">Loading your website…</p>
+      </div>
+    </form>
+
     <p class="note" style="margin-top:14px">To remove something from the website, open your sheet and set <b>Show on website</b> to <b>No</b>. <button type="button" class="btn ghost" id="logout" style="padding:6px 12px;font-size:13px;margin-left:6px">Sign out</button></p>
   </div>
 </main>
@@ -206,8 +268,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
   $('date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   function setTab(t){
     tab = t;
+    $('form').hidden = t === 'site'; $('site').hidden = t !== 'site';
+    if(t === 'site') loadSite();
     document.querySelectorAll('[data-tab]').forEach(function(b){ b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === t)); });
-    document.querySelectorAll('[data-show]').forEach(function(n){ n.hidden = n.getAttribute('data-show') !== t || (n.id === 'pay-warn' && type !== 'Payment'); });
+    document.querySelectorAll('#form [data-show]').forEach(function(n){ n.hidden = n.getAttribute('data-show') !== t || (n.id === 'pay-warn' && type !== 'Payment'); });
     note('note', '');
   }
   document.querySelectorAll('[data-tab]').forEach(function(b){ b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); }); });
@@ -309,6 +373,102 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink)}
         : err && err.message && !/fetch|network|json|Not saved/i.test(err.message) ? err.message : 'Couldn\'t upload. Check your connection and try again.';
       note('note', msg, 'err');
     }).then(function(){ btn.disabled = false; setTimeout(function(){ $('progress').hidden = true; fill.style.width = '0'; }, 600); });
+  });
+
+  /* ---- website settings ---- */
+  var COLOURS = [['#8B1414', 'RESIBOOTH red'], ['#6E1423', 'Wine'], ['#B23A48', 'Rose'], ['#C2185B', 'Pink'], ['#1F2A44', 'Navy'], ['#2F4F3A', 'Forest'], ['#1F1515', 'Black']];
+  var DEMOS = [['', 'No demo'], ['Receipt', 'Receipt demo'], ['Colour', 'Colour demo'], ['Dual', 'Dual demo']];
+  var site = {}, pks = [], colour = '#8B1414', logoFile = null, loaded = false;
+  function snote(t, c){ note('s-note-msg', t, c); }
+  function paintSwatches(){
+    var host = $('swatches'); host.innerHTML = '';
+    COLOURS.forEach(function(c){
+      var b = el('button', { type: 'button', 'aria-label': c[1], title: c[1], 'aria-pressed': String(c[0].toLowerCase() === colour.toLowerCase()) });
+      b.style.background = c[0];
+      b.addEventListener('click', function(){ colour = c[0]; paintSwatches(); });
+      host.appendChild(b);
+    });
+    var pick = el('input', { type: 'color', 'aria-label': 'Any colour' }); pick.value = colour;
+    pick.addEventListener('input', function(){ colour = pick.value; host.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); }); });
+    host.appendChild(pick);
+  }
+  function field(label, value, attrs, multi){
+    var f = el('div', { class: 'field' }), id = 'f' + Math.random().toString(36).slice(2, 8);
+    f.appendChild(el('label', { for: id }, label));
+    var i = el(multi ? 'textarea' : 'input', Object.assign({ id: id }, attrs || {})); i.value = value == null ? '' : value;
+    f.appendChild(i); return [f, i];
+  }
+  function drawPackages(){
+    var host = $('pk-list'); host.innerHTML = '';
+    pks.forEach(function(p, idx){
+      var box = el('div', { class: 'pk' });
+      var head = el('div', { class: 'pk-head' }); head.appendChild(el('b', null, p.name || 'New booth'));
+      var rm = el('button', { type: 'button', class: 'btn ghost', style: 'padding:6px 12px;font-size:13px' }, 'Remove');
+      rm.addEventListener('click', function(){ if(confirm('Remove ' + (p.name || 'this booth') + ' from the website?')){ pks.splice(idx, 1); drawPackages(); } });
+      head.appendChild(rm); box.appendChild(head);
+      var n = field('Booth name', p.name, { maxlength: 60 }); n[1].addEventListener('input', function(){ p.name = n[1].value; head.firstChild.textContent = n[1].value || 'New booth'; }); box.appendChild(n[0]);
+      var row = el('div', { class: 'row' });
+      var pr = field('Price (₱)', p.price, { inputmode: 'numeric', placeholder: 'Empty: "Message us"' }); pr[1].addEventListener('input', function(){ p.price = pr[1].value; }); row.appendChild(pr[0]);
+      var wa = field('Old price (₱, for a sale)', p.was, { inputmode: 'numeric' }); wa[1].addEventListener('input', function(){ p.was = wa[1].value; }); row.appendChild(wa[0]);
+      box.appendChild(row);
+      var pt = field('Prints', p.prints, { maxlength: 120 }); pt[1].addEventListener('input', function(){ p.prints = pt[1].value; }); box.appendChild(pt[0]);
+      var it = field("What's included (one per line)", (p.items || []).join('\n'), { rows: 6 }, true); it[1].addEventListener('input', function(){ p.items = it[1].value.split('\n'); }); box.appendChild(it[0]);
+      var bf = field('Best for', p.bestFor, { maxlength: 200 }); bf[1].addEventListener('input', function(){ p.bestFor = bf[1].value; }); box.appendChild(bf[0]);
+      var dm = el('div', { class: 'field' }), dl = el('label', null, 'Try-it demo'), ds = el('select');
+      DEMOS.forEach(function(d){ var o = el('option', { value: d[0] }, d[1]); if(d[0] === (p.demo || '')) o.selected = true; ds.appendChild(o); });
+      ds.addEventListener('change', function(){ p.demo = ds.value; }); dm.appendChild(dl); dm.appendChild(ds); box.appendChild(dm);
+      var ch = el('div', { class: 'checks' });
+      [['show', 'Show on website'], ['popular', 'Best seller tag']].forEach(function(c){
+        var l = el('label'), x = el('input', { type: 'checkbox' }); x.checked = c[0] === 'show' ? p.show !== false : !!p.popular;
+        x.addEventListener('change', function(){ p[c[0]] = x.checked; });
+        l.appendChild(x); l.appendChild(document.createTextNode(c[1])); ch.appendChild(l);
+      });
+      box.appendChild(ch);
+      host.appendChild(box);
+    });
+  }
+  $('pk-add').addEventListener('click', function(){ pks.push({ name: '', price: '', was: '', prints: '', items: [], bestFor: '', demo: '', show: true, popular: false }); drawPackages(); });
+  $('s-logo').addEventListener('change', function(){
+    var f = this.files[0]; this.value = '';
+    if(!f || !/^image\//.test(f.type)) return;
+    logoFile = f; $('s-logo-img').src = URL.createObjectURL(f);
+    snote('New logo ready. Press Save website.', '');
+  });
+  function loadSite(){
+    if(loaded) return;
+    snote('Loading your website…');
+    fetch(SHEET + '?all=1').then(function(r){ return r.json(); }).then(function(d){
+      site = d.site || {}; loaded = true;
+      $('s-brand').value = site.brand || ''; $('s-line').value = site.brandLine || ''; $('s-tagline').value = site.tagline || '';
+      $('s-announce').value = site.announcement || ''; $('s-note').value = site.ratesNote || '';
+      $('s-mobile').value = site.mobile || ''; $('s-ig').value = site.instagram || ''; $('s-fb').value = site.facebookUrl || ''; $('s-msg').value = site.messenger || '';
+      if(site.logo) $('s-logo-img').src = site.logo;
+      colour = site.color || '#8B1414'; paintSwatches();
+      pks = (d.packages || []).map(function(p){ return { name: p.name, price: p.price == null ? '' : p.price, was: p.was == null ? '' : p.was, prints: p.prints, items: p.items || [], bestFor: p.bestFor, demo: p.demo || '', show: p.show !== false, popular: !!p.popular }; });
+      drawPackages();
+      snote('');
+    }).catch(function(){ snote('Couldn\'t load your website settings. Check your connection and open this tab again.', 'err'); });
+  }
+  $('site').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!loaded) return;
+    if(!$('s-brand').value.trim()){ snote('Add a brand name.', 'err'); $('s-brand').focus(); return; }
+    var btn = $('s-save'); btn.disabled = true; snote('Saving…');
+    var body = { action: 'site', settings: {
+      brand: $('s-brand').value.trim(), brandLine: $('s-line').value.trim(), tagline: $('s-tagline').value.trim(),
+      announcement: $('s-announce').value.trim(), color: colour, ratesNote: $('s-note').value.trim(),
+      mobile: $('s-mobile').value.trim(), instagram: $('s-ig').value.trim().replace(/^@/, ''), facebookUrl: $('s-fb').value.trim(), messenger: $('s-msg').value.trim()
+    }, packages: pks.filter(function(p){ return (p.name || '').trim(); }).map(function(p){
+      return { name: p.name.trim(), price: p.price, was: p.was, prints: p.prints || '', items: (p.items || []).map(function(x){ return x.trim(); }).filter(Boolean),
+               bestFor: p.bestFor || '', demo: p.demo || '', show: p.show !== false, popular: !!p.popular };
+    }) };
+    (logoFile ? readFile(logoFile).then(function(f){ body.logo = f; }) : Promise.resolve()).then(function(){ return post(body); }).then(function(d){
+      logoFile = null; snote('Saved. Your website shows the changes within a minute.', 'ok');
+      if(d && d.site && d.site.logo) $('s-logo-img').src = d.site.logo;
+    }).catch(function(err){
+      if(err && err.wrong){ store('snaps-owner-code', null); $('work').hidden = true; $('login').hidden = false; note('login-note', 'Your owner code changed. Type the new one.', 'err'); return; }
+      snote(err && err.message && !/fetch|network|json|Not saved/i.test(err.message) ? err.message : 'Couldn\'t save. Check your connection and try again.', 'err');
+    }).then(function(){ btn.disabled = false; });
   });
 })();
 </script>

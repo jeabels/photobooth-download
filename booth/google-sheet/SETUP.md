@@ -1,11 +1,13 @@
-# Snaps Studio website: proof and feedback
+# RESIBOOTH website: settings, proof and feedback
 
 The website (`booth/`) shows your booths, and two sections that build trust:
 
 - **Proof of transactions**: payments received, booths delivered, booths picked up
 - **Feedback**: what buyers said, with screenshots, photos or videos
 
-You upload these on the **owner page**, `booth/owner/`:
+You upload these, and change the website itself (brand name, tagline, announcement strip,
+main colour, logo, contact details, and each booth's price and inclusions), on the
+**owner page**, `booth/owner/`:
 
 ```
 https://jeabels.github.io/photobooth-download/booth/owner/
@@ -49,7 +51,13 @@ number before you upload. Anyone who visits the website can see them.
 
 **Videos:** up to 25 MB each (about 30 seconds from a phone).
 
-## 4. Take something down
+## 4. Change the website
+
+On the owner page, open the **Website** tab: change the brand, colour, logo, booths and
+prices, then press **Save website**. You can also edit the **Settings** and **Packages**
+tabs of the sheet directly (one item per line in "Included").
+
+## 5. Take something down
 
 In the sheet's **Proofs** or **Feedback** tab, set **Show on website** to **No**, or delete the row.
 
@@ -57,7 +65,8 @@ In the sheet's **Proofs** or **Feedback** tab, set **Show on website** to **No**
 |---|---|
 | **Proofs** | Type (Payment, Delivery, Pick-up), booth, caption, date, links to the files |
 | **Feedback** | Buyer's name, booth, stars, what they said, date, links to the files |
-| **Settings** | Your owner code and studio name |
+| **Packages** | Each booth: price, old price (for a sale), prints, what's included, best for, best seller, shown or not, demo |
+| **Settings** | Your owner code, brand name, tagline, announcement, main colour, logo, contact details |
 
 **After changing `Code.gs`:** Deploy → Manage deployments → edit (pencil) → Version: **New version** → Deploy.
 The web app URL stays the same.
