@@ -1,14 +1,14 @@
 /**
- * Snaps Studio — receipt photobooth website: the owner's Google Sheet.
+ * Snaps Studio — photobooths for sale website: the owner's Google Sheet.
  *
- * Receives what clients send from the website (booth/index.html) and keeps it here:
- *   Inquiries   booking requests from the "Book the booth" form
- *   Details     final event details and files (logo, design ideas, timeline)
+ * Receives what buyers send from the website (booth/index.html) and keeps it here:
+ *   Orders      orders from the "Order now" form
+ *   Details     order details and files (logo, design ideas, delivery address)
  *   Payments    proof of payment: amount, method, reference number and the screenshot
  *   Handover    proof of delivery and pick-up: who, when, where, condition, photos and videos
- *   Feedback    star rating, comments, and an optional video or photo of the event
+ *   Feedback    star rating, comments, and an optional video or photos of their booth
  * Files are saved in your Google Drive, in a folder named "<studio name> uploads", one
- * folder per client. Only you can open them: nothing is shared publicly.
+ * folder per buyer. Only you can open them: nothing is shared publicly.
  *
  * Feedback appears on the website as a review only after you set its
  * "Show on website" cell to Yes.
@@ -24,13 +24,13 @@ var MAX_FILE_MB = 25;
 var MAX_FILES = 5;
 
 var TABS = {
-  Inquiries: ['Received', 'Ref', 'Name', 'Mobile', 'Event', 'Event date', 'Start time', 'Venue', 'Package', 'Guests', 'Receipt header', 'Notes', 'Status'],
-  Details:   ['Received', 'Ref', 'Name', 'Mobile', 'Event date', 'Details', 'Files', 'Folder'],
-  Payments:  ['Received', 'Ref', 'Name', 'Mobile', 'Event date', 'Amount', 'Method', 'Reference no.', 'Note', 'Proof', 'Folder', 'Checked'],
-  Handover:  ['Received', 'Ref', 'Delivery or pick-up', 'Name', 'Mobile', 'Event date', 'Time', 'Received / handed over by', 'Place', 'Condition and notes', 'Photos / videos', 'Folder'],
-  Feedback:  ['Received', 'Ref', 'Name', 'Event', 'Event date', 'Rating', 'Comments', 'Video / photo', 'Video link', 'OK to post', 'Show on website']
+  Orders:    ['Received', 'Ref', 'Name', 'Mobile', 'Booth', 'Delivery or pick-up', 'Preferred date', 'City / address', 'Business name on prints', 'Notes', 'Status'],
+  Details:   ['Received', 'Ref', 'Name', 'Mobile', 'Date', 'Details', 'Files', 'Folder'],
+  Payments:  ['Received', 'Ref', 'Name', 'Mobile', 'Date', 'Amount', 'Method', 'Reference no.', 'Note', 'Proof', 'Folder', 'Checked'],
+  Handover:  ['Received', 'Ref', 'Delivery or pick-up', 'Name', 'Mobile', 'Date', 'Time', 'Received by', 'Place', 'Condition and notes', 'Photos / videos', 'Folder'],
+  Feedback:  ['Received', 'Ref', 'Name', 'Booth', 'Date', 'Rating', 'Comments', 'Video / photo', 'Video link', 'OK to post', 'Show on website']
 };
-var STATUS = { Inquiries: ['New', 'Replied', 'Reserved', 'Done', 'Cancelled'], Payments: ['Not yet', 'Confirmed', 'Problem'], Feedback: ['No', 'Yes'] };
+var STATUS = { Orders: ['New', 'Replied', 'Paid', 'Delivered', 'Picked up', 'Cancelled'], Payments: ['Not yet', 'Confirmed', 'Problem'], Feedback: ['No', 'Yes'] };
 
 /** Run once from the Apps Script editor (choose "setup", then Run). */
 function setup() {
@@ -139,19 +139,20 @@ function doPost(e) {
     var name = s_(d.name, 80), mobile = s_(d.mobile, 30), date = day_(d.date);
     if (!name) return json_({ ok: false, error: 'Please add your name.' });
 
-    if (d.action === 'inquiry') {
-      if (!date || !s_(d.venue)) return json_({ ok: false, error: 'Please add the event date and venue.' });
-      append_('Inquiries', [now, ref, cell_(name), cell_(mobile), cell_(d.event, 40), date, cell_(d.time, 10), cell_(d.venue, 200),
-        cell_(d.pkg, 40), cell_(d.guests, 10), cell_(d.header, 80), cell_(d.notes, 2000), 'New'], 13);
-      notify_('New booking request ' + ref, ['Name: ' + name, 'Mobile: ' + mobile, 'Event: ' + s_(d.event, 40), 'Date: ' + date,
-        'Venue: ' + s_(d.venue), 'Package: ' + s_(d.pkg, 40), d.notes ? '\n' + s_(d.notes, 2000) : '']);
+    if (d.action === 'order') {
+      if (!s_(d.booth) || !s_(d.address)) return json_({ ok: false, error: 'Please choose a booth and add your city or address.' });
+      append_('Orders', [now, ref, cell_(name), cell_(mobile), cell_(d.booth, 60), cell_(d.get, 20), date, cell_(d.address, 300),
+        cell_(d.header, 80), cell_(d.notes, 2000), 'New'], 11);
+      notify_('New order ' + ref + ': ' + s_(d.booth, 60), ['Name: ' + name, 'Mobile: ' + mobile, 'Booth: ' + s_(d.booth, 60),
+        'Delivery or pick-up: ' + s_(d.get, 20), 'Preferred date: ' + date, 'City / address: ' + s_(d.address, 300),
+        d.header ? 'Name on prints: ' + s_(d.header, 80) : '', d.notes ? '\n' + s_(d.notes, 2000) : '']);
       return json_({ ok: true, ref: ref });
     }
 
     if (d.action === 'details') {
-      var det = saveFiles_(d.files, 'Event details', ref, name, date);
+      var det = saveFiles_(d.files, 'Order details', ref, name, date);
       append_('Details', [now, ref, cell_(name), cell_(mobile), date, cell_(d.details, 5000), det.links.join('\n'), det.folderUrl]);
-      notify_('Event details from ' + name, ['Ref: ' + ref, 'Date: ' + date, 'Files: ' + det.links.length, '', s_(d.details, 5000)]);
+      notify_('Order details from ' + name, ['Ref: ' + ref, 'Date: ' + date, 'Files: ' + det.links.length, '', s_(d.details, 5000)]);
       return json_({ ok: true, ref: ref, files: det.links.length });
     }
 
@@ -160,19 +161,19 @@ function doPost(e) {
       if (!pay.links.length) return json_({ ok: false, error: 'Please attach your proof of payment (a screenshot or photo).' });
       append_('Payments', [now, ref, cell_(name), cell_(mobile), date, cell_(d.amount, 20), cell_(d.method, 30), cell_(d.refNo, 60),
         cell_(d.note, 500), pay.links.join('\n'), pay.folderUrl, 'Not yet'], 12);
-      notify_('Proof of payment from ' + name, ['Ref: ' + ref, 'Event date: ' + date, 'Amount: ' + s_(d.amount, 20),
+      notify_('Proof of payment from ' + name, ['Ref: ' + ref, 'Date: ' + date, 'Amount: ' + s_(d.amount, 20),
         'Method: ' + s_(d.method, 30), 'Reference no.: ' + s_(d.refNo, 60), 'Proof: ' + pay.links.join(' ')]);
       return json_({ ok: true, ref: ref });
     }
 
     if (d.action === 'handover') {
       var kind = d.kind === 'Pick-up' ? 'Pick-up' : 'Delivery';
-      if (!s_(d.by)) return json_({ ok: false, error: 'Please add who received or handed over the booth.' });
+      if (!s_(d.by)) return json_({ ok: false, error: 'Please add who received the booth.' });
       var ho = saveFiles_(d.files, 'Proof of ' + kind.toLowerCase(), ref, name, date);
       if (!ho.links.length) return json_({ ok: false, error: 'Please attach at least one photo or video.' });
       append_('Handover', [now, ref, kind, cell_(name), cell_(mobile), date, cell_(d.time, 10), cell_(d.by, 80), cell_(d.place, 200),
         cell_(d.condition, 2000), ho.links.join('\n'), ho.folderUrl]);
-      notify_('Proof of ' + kind.toLowerCase() + ' from ' + name, ['Ref: ' + ref, 'Event date: ' + date, 'Time: ' + s_(d.time, 10),
+      notify_('Proof of ' + kind.toLowerCase() + ' from ' + name, ['Ref: ' + ref, 'Date: ' + date, 'Time: ' + s_(d.time, 10),
         'By: ' + s_(d.by, 80), 'Place: ' + s_(d.place), d.condition ? '\n' + s_(d.condition, 2000) : '', 'Files: ' + ho.links.join(' ')]);
       return json_({ ok: true, ref: ref });
     }
