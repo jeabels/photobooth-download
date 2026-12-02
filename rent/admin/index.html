@@ -405,7 +405,7 @@ h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-heigh
           <div class="acal-nav"><button type="button" id="acPrev" aria-label="Previous month">‹</button><b id="acTitle"></b><button type="button" id="acNext" aria-label="Next month">›</button></div>
         </div>
         <div id="acGrid"></div>
-        <div class="acal-legend"><span><i style="background:var(--info-soft)"></i>Booked</span><span><i style="background:var(--good-soft)"></i>Pick-up day</span><span><i style="border:1.5px solid var(--bad)"></i>Every phone booked</span></div>
+        <div class="acal-legend"><span><i style="background:var(--info-soft)"></i>Reserved</span><span><i style="background:var(--good-soft)"></i>Pick-up day</span><span><i style="border:1.5px solid var(--bad)"></i>Every phone reserved</span></div>
       </section>
       <section class="card" style="margin-top:12px">
         <div class="chart-head"><div><h2 id="acDayTitle">Bookings</h2><p id="acDaySub">Tap a day to see who has which phone.</p></div></div>
@@ -834,7 +834,7 @@ h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-heigh
           tag.title = shortUnit(b.unitId, b.unit) + ' · ' + (b.name || b.ref); c.appendChild(tag);
         });
         if(on.length > shown.length) c.appendChild(el('i', 'more', '+' + (on.length - shown.length) + (window.innerWidth >= 700 ? ' more' : '')));
-        c.setAttribute('aria-label', dayLabel(ds, { weekday:'long', month:'long', day:'numeric' }) + ': ' + (on.length ? on.map(function(b){ return shortUnit(b.unitId, b.unit) + ' ' + (b.name || ''); }).join(', ') : 'nothing booked'));
+        c.setAttribute('aria-label', dayLabel(ds, { weekday:'long', month:'long', day:'numeric' }) + ': ' + (on.length ? on.map(function(b){ return shortUnit(b.unitId, b.unit) + ' ' + (b.name || ''); }).join(', ') : 'nothing reserved'));
         c.addEventListener('click', function(){ acal.sel = ds; renderACal(); });
         grid.appendChild(c);
       })(acal.y + '-' + String(acal.m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), d);
@@ -845,7 +845,7 @@ h1,h2,h3{font-family:var(--display);font-stretch:112%;font-weight:800;line-heigh
     if(!ds){ $('acDayTitle').textContent = 'Bookings'; $('acDaySub').textContent = 'Tap a day to see who has which phone.'; return; }
     var on = bookedOn(ds);
     $('acDayTitle').textContent = dayLabel(ds, { weekday:'long', month:'long', day:'numeric' });
-    $('acDaySub').textContent = on.length ? plural(on.length, 'phone') + ' booked' + (acal.unit ? '' : ' of ' + all) + '. Tap one to see the renter\'s form.' : 'Nothing booked' + (acal.unit ? ' for this phone.' : '. Every phone is free.');
+    $('acDaySub').textContent = on.length ? plural(on.length, 'phone') + ' reserved' + (acal.unit ? '' : ' of ' + all) + '. Tap one to see the renter\'s form.' : 'Nothing reserved' + (acal.unit ? ' for this phone.' : '. Every phone is free.');
     on.forEach(function(b){
       var lead = mday(b.start) === ds ? 'Pick-up ' + clock(b.start) : mday(b.end) === ds ? 'Return ' + clock(b.end) : 'Out all day';
       box.appendChild(card(b, lead));
