@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snaps Studio · Owner</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3EFE7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================================
+   Snaps Studio — owner page: upload proof and feedback for the website.
+
+   Uploads go to your Google Sheet (booth/google-sheet/Code.gs), which keeps the
+   files in your Drive, and the website shows them. The page finds the sheet's
+   link in the STUDIO block of booth/index.html, so you only set it there.
+   To take something off the website, set "Show on website" to No in the sheet.
+   ========================================================================== */
+:root{
+  --paper:#F3EFE7; --paper-2:#E9E3D7; --card:#FFFFFF; --ink:#171512; --sub:#69625A; --line:rgba(23,21,18,.13);
+  --accent:#C8392B; --good:#2F6B4A;
+  --display:'Bricolage Grotesque','Manrope',system-ui,sans-serif;
+  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#16140F;--paper-2:#211E18;--card:#1E1B16;--ink:#F2EEE6;--sub:#AFA69A;--line:rgba(242,238,230,.14);--accent:#E8594A;--good:#6FBF8E}
+}
+:root[data-theme="dark"]{--paper:#16140F;--paper-2:#211E18;--card:#1E1B16;--ink:#F2EEE6;--sub:#AFA69A;--line:rgba(242,238,230,.14);--accent:#E8594A;--good:#6FBF8E}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);
+  padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:620px;margin:0 auto;display:grid;gap:20px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(28px,6vw,38px)/1.05 var(--display);letter-spacing:-.02em}
+header a{font-size:14px;font-weight:700;color:var(--sub)}
+.lead{color:var(--sub)}
+.card{background:var(--card);border-radius:22px;padding:24px;display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.field>label,.lbl{font-size:13px;font-weight:700}
+input,select,textarea{width:100%;font:500 16px var(--sans);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+textarea{resize:vertical;min-height:96px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:480px){ .row{grid-template-columns:1fr} }
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;background:var(--ink);color:var(--paper);
+  font:700 15px var(--sans);padding:14px 24px;border-radius:999px;text-decoration:none}
+.btn.accent{background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--paper-2);border-radius:18px;padding:6px}
+.tabs button{border:0;background:transparent;border-radius:13px;padding:12px;font:700 15px var(--sans);color:var(--sub);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px var(--sans);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rate{display:flex;gap:4px}
+.rate button{border:0;background:none;font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.rate button.on{color:var(--accent)}
+.drop{position:relative;border:1.5px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:var(--paper);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop b{display:block}
+.drop span{font-size:13px;color:var(--sub)}
+.files{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.files li{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--paper-2)}
+.files img,.files video{width:100%;height:100%;object-fit:cover}
+.files .sz{position:absolute;left:6px;bottom:6px;font:700 10px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;border-radius:999px}
+.files button{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;cursor:pointer}
+.warn{font-size:14px;background:color-mix(in srgb,var(--accent) 10%,var(--card));border-radius:14px;padding:12px 14px}
+.note{font-size:14px;color:var(--sub)}
+.note.ok{color:var(--good);font-weight:700}
+.note.err{color:var(--accent);font-weight:700}
+.bar-p{height:6px;border-radius:999px;background:var(--paper-2);overflow:hidden}
+.bar-p i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Upload proof &amp; feedback</h1>
+    <a href="../#proof">View the website ↗</a>
+  </header>
+  <p class="lead">What you upload here appears on the website's Proof and Feedback sections within a minute.</p>
+
+  <p class="card note err" id="no-sheet" hidden>The website isn't connected to your Google Sheet yet. Follow booth/google-sheet/SETUP.md, then put the sheet's link in <b>sheet:</b> in the STUDIO block of booth/index.html.</p>
+
+  <!-- sign in -->
+  <form class="card" id="login" hidden>
+    <div class="field">
+      <label for="code">Owner code</label>
+      <input id="code" autocomplete="current-password" autocapitalize="characters" placeholder="From the Settings tab of your sheet">
+    </div>
+    <button class="btn" type="submit" id="login-btn">Continue</button>
+    <p class="note" id="login-note" role="status"></p>
+  </form>
+
+  <!-- upload -->
+  <div id="work" hidden>
+    <div class="tabs" role="tablist" aria-label="What are you uploading?">
+      <button type="button" role="tab" aria-selected="true" data-tab="proof" id="tab-proof">Proof</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="feedback" id="tab-feedback">Feedback</button>
+    </div>
+
+    <form class="card" id="form" style="margin-top:16px" novalidate>
+      <div class="field" data-show="proof">
+        <span class="lbl" id="type-l">Proof of</span>
+        <div class="chips" id="type" role="group" aria-labelledby="type-l">
+          <button type="button" data-type="Payment" aria-pressed="false">Payment</button>
+          <button type="button" data-type="Delivery" aria-pressed="true">Delivery</button>
+          <button type="button" data-type="Pick-up" aria-pressed="false">Pick-up</button>
+        </div>
+      </div>
+      <p class="warn" data-show="proof" id="pay-warn" hidden>Before uploading a payment screenshot, cover the buyer's full name, mobile number and account or reference number.</p>
+
+      <div class="field" data-show="feedback">
+        <label for="name">Buyer's name</label>
+        <input id="name" maxlength="60" placeholder="First name or initials, e.g. Bea from Cavite">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="booth">Booth</label>
+          <select id="booth"><option value="">—</option><option>Receipt Booth</option><option>Dual Booth</option><option>Colour Booth</option></select>
+        </div>
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" type="date">
+        </div>
+      </div>
+      <div class="field" data-show="feedback">
+        <span class="lbl" id="rate-l">Stars</span>
+        <div class="rate" id="rate" role="radiogroup" aria-labelledby="rate-l"></div>
+      </div>
+      <div class="field" data-show="feedback">
+        <label for="text">What they said</label>
+        <textarea id="text" maxlength="1500" placeholder="Copy their message here, or upload a screenshot of it below"></textarea>
+      </div>
+      <div class="field" data-show="proof">
+        <label for="caption">Caption</label>
+        <input id="caption" maxlength="300" placeholder="e.g. Delivered to Quezon City, set up and tested">
+      </div>
+      <div class="field">
+        <span class="lbl" id="files-l">Photos and videos</span>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*,video/*" multiple aria-labelledby="files-l">
+          <b>Add photos or videos</b>
+          <span>Up to 6 · videos up to 25 MB (about 30 seconds)</span>
+        </label>
+        <ul class="files" id="files"></ul>
+      </div>
+      <div class="bar-p" id="progress" hidden><i></i></div>
+      <button class="btn accent" type="submit" id="send">Upload to website</button>
+      <p class="note" id="note" role="status" aria-live="polite"></p>
+    </form>
+    <p class="note" style="margin-top:14px">To remove something from the website, open your sheet and set <b>Show on website</b> to <b>No</b>. <button type="button" class="btn ghost" id="logout" style="padding:6px 12px;font-size:13px;margin-left:6px">Sign out</button></p>
+  </div>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var MAX_MB = 25, MAX_FILES = 6, SHEET = '', CODE = '';
+  function el(tag, attrs, text){
+    var e = document.createElement(tag);
+    if(attrs) for(var k in attrs){ if(k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    if(text != null) e.textContent = text;
+    return e;
+  }
+  function store(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }
+  function recall(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+  function note(id, t, c){ $(id).textContent = t; $(id).className = 'note' + (c ? ' ' + c : ''); }
+  function post(body){
+    body.code = CODE;
+    return fetch(SHEET, { method: 'POST', body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(!d || !d.ok){ var e = new Error((d && d.error) || 'Not saved'); e.wrong = d && d.code === 'wrong'; throw e; } return d; });
+  }
+
+  /* The sheet link lives in the website's STUDIO block. */
+  fetch('../index.html', { cache: 'no-cache' }).then(function(r){ return r.text(); }).then(function(t){
+    var m = t.match(/\bsheet:\s*"(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec)"/);
+    if(!m){ $('no-sheet').hidden = false; return; }
+    SHEET = m[1];
+    CODE = recall('snaps-owner-code');
+    if(CODE) start(); else $('login').hidden = false;
+  }).catch(function(){ $('no-sheet').hidden = false; });
+
+  function start(){ $('login').hidden = true; $('work').hidden = false; }
+  $('login').addEventListener('submit', function(e){
+    e.preventDefault();
+    var c = $('code').value.trim().toUpperCase();
+    if(!c){ note('login-note', 'Type your owner code.', 'err'); return; }
+    CODE = c; $('login-btn').disabled = true; note('login-note', 'Checking…');
+    post({ action: 'check' }).then(function(){ store('snaps-owner-code', c); note('login-note', ''); start(); },
+      function(err){ note('login-note', err.message === 'Not saved' ? 'Couldn\'t reach your sheet. Try again.' : err.message, 'err'); })
+      .then(function(){ $('login-btn').disabled = false; });
+  });
+  $('logout').addEventListener('click', function(){ store('snaps-owner-code', null); CODE = ''; $('work').hidden = true; $('login').hidden = false; $('code').value = ''; });
+
+  /* ---- form ---- */
+  var tab = 'proof', type = 'Delivery', stars = 5, picked = [];
+  $('date').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  function setTab(t){
+    tab = t;
+    document.querySelectorAll('[data-tab]').forEach(function(b){ b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === t)); });
+    document.querySelectorAll('[data-show]').forEach(function(n){ n.hidden = n.getAttribute('data-show') !== t || (n.id === 'pay-warn' && type !== 'Payment'); });
+    note('note', '');
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(b){ b.addEventListener('click', function(){ setTab(b.getAttribute('data-tab')); }); });
+  document.querySelectorAll('[data-type]').forEach(function(b){
+    b.addEventListener('click', function(){
+      type = b.getAttribute('data-type');
+      document.querySelectorAll('[data-type]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      $('pay-warn').hidden = type !== 'Payment';
+    });
+  });
+  for(var i = 1; i <= 5; i++) (function(n){
+    var b = el('button', { type: 'button', role: 'radio', 'aria-label': n + ' stars' }, '★');
+    b.addEventListener('click', function(){ stars = n; paintStars(); });
+    $('rate').appendChild(b);
+  })(i);
+  function paintStars(){ $('rate').querySelectorAll('button').forEach(function(x, j){ x.classList.toggle('on', j < stars); x.setAttribute('aria-checked', String(j === stars - 1)); }); }
+  paintStars(); setTab('proof');
+
+  function size(b){ return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function addFiles(list){
+    var skipped = [];
+    Array.prototype.forEach.call(list, function(f){
+      if(!/^(image|video)\//.test(f.type)){ skipped.push(f.name + ' (not a photo or video)'); return; }
+      if(/^video\//.test(f.type) && f.size > MAX_MB * 1048576){ skipped.push(f.name + ' (over ' + MAX_MB + ' MB)'); return; }
+      if(picked.length >= MAX_FILES){ skipped.push(f.name + ' (' + MAX_FILES + ' at most)'); return; }
+      picked.push(f);
+    });
+    drawFiles();
+    note('note', skipped.length ? 'Not added: ' + skipped.join(', ') + '.' : '', skipped.length ? 'err' : '');
+  }
+  function drawFiles(){
+    var ul = $('files'); ul.innerHTML = '';
+    picked.forEach(function(f, i){
+      var li = el('li'), url = URL.createObjectURL(f);
+      var m = /^video\//.test(f.type) ? el('video', { muted: '', playsinline: '', preload: 'metadata' }) : el('img', { alt: '' });
+      m.src = url; li.appendChild(m);
+      li.appendChild(el('span', { class: 'sz' }, (/^video/.test(f.type) ? '▶ ' : '') + size(f.size)));
+      var x = el('button', { type: 'button', 'aria-label': 'Remove ' + f.name }, '×');
+      x.addEventListener('click', function(){ URL.revokeObjectURL(url); picked.splice(i, 1); drawFiles(); });
+      li.appendChild(x); ul.appendChild(li);
+    });
+  }
+  $('file').addEventListener('change', function(){ addFiles(this.files); this.value = ''; });
+  var drop = $('drop');
+  ['dragenter','dragover'].forEach(function(t){ drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(t){ drop.addEventListener(t, function(){ drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function(e){ e.preventDefault(); if(e.dataTransfer) addFiles(e.dataTransfer.files); });
+
+  /* Photos are made smaller (longest side 2000 px); videos go as they are. */
+  function readFile(f){
+    return new Promise(function(ok, no){
+      var asIs = function(){
+        var r = new FileReader();
+        r.onload = function(){ ok({ name: f.name, type: f.type, data: String(r.result).split(',')[1] }); };
+        r.onerror = no; r.readAsDataURL(f);
+      };
+      if(!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) || (f.size < 700 * 1024 && f.type !== 'image/heic')) return asIs();
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function(){
+        URL.revokeObjectURL(url);
+        var k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        ok({ name: f.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', data: c.toDataURL('image/jpeg', .85).split(',')[1] });
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); f.type === 'image/heic' || f.type === 'image/heif' ? no(new Error('HEIC')) : asIs(); };
+      img.src = url;
+    });
+  }
+
+  var fill = $('progress').querySelector('i');
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(tab === 'proof' && !picked.length){ note('note', 'Add at least one photo or video.', 'err'); return; }
+    if(tab === 'feedback' && !picked.length && !$('text').value.trim()){ note('note', 'Add what they said, a screenshot or a video.', 'err'); return; }
+    var btn = $('send'); btn.disabled = true; $('progress').hidden = false; fill.style.width = '5%';
+    note('note', 'Getting your files ready…');
+    var files = [], i = 0, tick;
+    var next = function(){
+      if(i >= picked.length) return Promise.resolve();
+      return readFile(picked[i]).then(function(f){ files.push(f); i++; fill.style.width = (5 + 45 * i / picked.length) + '%'; return next(); });
+    };
+    next().then(function(){
+      var mb = files.reduce(function(s, f){ return s + f.data.length * .75; }, 0) / 1048576;
+      note('note', 'Uploading ' + mb.toFixed(1) + ' MB… keep this page open.');
+      tick = setInterval(function(){ var w = parseFloat(fill.style.width) || 50; if(w < 92) fill.style.width = (w + (92 - w) * .06) + '%'; }, 400);
+      var body = { action: tab, booth: $('booth').value, date: $('date').value, files: files };
+      if(tab === 'proof'){ body.type = type; body.caption = $('caption').value.trim(); }
+      else { body.name = $('name').value.trim(); body.rating = stars; body.text = $('text').value.trim(); }
+      return post(body);
+    }).then(function(){
+      clearInterval(tick); fill.style.width = '100%';
+      note('note', 'Uploaded. It will show on the website within a minute.', 'ok');
+      picked = []; drawFiles(); $('caption').value = ''; $('text').value = ''; $('name').value = '';
+    }).catch(function(err){
+      clearInterval(tick);
+      if(err && err.wrong){ store('snaps-owner-code', null); $('work').hidden = true; $('login').hidden = false; note('login-note', 'Your owner code changed. Type the new one.', 'err'); return; }
+      var msg = err && err.message === 'HEIC' ? 'One photo is in HEIC format. On iPhone, choose it from Photos instead of Files, or take a screenshot of it.'
+        : err && err.message && !/fetch|network|json|Not saved/i.test(err.message) ? err.message : 'Couldn\'t upload. Check your connection and try again.';
+      note('note', msg, 'err');
+    }).then(function(){ btn.disabled = false; setTimeout(function(){ $('progress').hidden = true; fill.style.width = '0'; }, 600); });
+  });
+})();
+</script>
+</body>
+</html>

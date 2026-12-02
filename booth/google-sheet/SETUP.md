@@ -1,22 +1,23 @@
-# Snaps Studio website: switch on "Send us files"
+# Snaps Studio website: proof and feedback
 
-The "Send us files" section on the website lets buyers send you:
+The website (`booth/`) shows your booths, and two sections that build trust:
 
-- **Order details**: business name, logo, design ideas and delivery address
-- **Proof of payment**: GCash, Maya or bank screenshot, amount and reference number
-- **Proof of delivery or pick-up**: photos or a video of the booth and its items when they receive it, who received it, the time and its condition
-- **Feedback and video**: a star rating, comments, and a video of their booth or photos of their prints
+- **Proof of transactions**: payments received, booths delivered, booths picked up
+- **Feedback**: what buyers said, with screenshots, photos or videos
 
-Everything lands in your own Google Sheet, and the files go into your Google Drive
-(folder "Snaps Studio uploads", one folder per buyer). Only you can open them.
-You also get an email for each new upload.
+You upload these on the **owner page**, `booth/owner/`:
 
-Until this is set up, the section still works: it copies the buyer's details and opens
-Messenger, where they attach their files themselves. The order form works the same way.
+```
+https://jeabels.github.io/photobooth-download/booth/owner/
+```
+
+Uploads are kept in your own Google Sheet, and the files in your Google Drive
+(folder "Snaps Studio website proof"). The files are viewable by anyone with the link,
+so the website can show them. Until the sheet is connected, the two sections stay hidden.
 
 ## 1. Make the sheet (about 5 minutes)
 
-1. Go to **sheets.google.com** and create a blank sheet, e.g. "Snaps Studio Orders".
+1. Go to **sheets.google.com** and create a blank sheet, e.g. "Snaps Studio Website".
 2. Click **Extensions → Apps Script**.
 3. Delete what's in the editor, paste in all of `Code.gs`, and press **Ctrl + S**.
 4. At the top, choose **setup** and click **Run**. Google asks for permission:
@@ -34,19 +35,29 @@ In `booth/index.html`, find the `STUDIO` block near the bottom and paste the URL
 sheet: "https://script.google.com/macros/s/…/exec",
 ```
 
-## 3. Using the sheet
+The owner page reads it from there, so you only set it once.
+
+## 3. Upload
+
+1. Open the owner page and type your **owner code**. It's in the sheet's **Settings** tab.
+   Keep it private: anyone with it can add to your website. To change it, type a new one there.
+2. Choose **Proof** (Payment, Delivery or Pick-up) or **Feedback**, add the photos or videos,
+   and press **Upload to website**. It shows on the website within a minute.
+
+**Payment screenshots:** cover the buyer's full name, mobile number and account or reference
+number before you upload. Anyone who visits the website can see them.
+
+**Videos:** up to 25 MB each (about 30 seconds from a phone).
+
+## 4. Take something down
+
+In the sheet's **Proofs** or **Feedback** tab, set **Show on website** to **No**, or delete the row.
 
 | Tab | What's in it |
 |---|---|
-| **Orders** | Orders from the website: booth, delivery or pick-up, address, business name for the prints. Set **Status** (New, Replied, Paid, Delivered, Picked up, Cancelled). |
-| **Details** | Order details and links to the files the buyer sent. |
-| **Payments** | Amount, method, reference no. and a link to the screenshot. Set **Checked** to Confirmed once the money is in. |
-| **Handover** | Proof of delivery or pick-up: who received the booth, when, where, condition notes and the photos or videos. |
-| **Feedback** | Ratings, comments and videos. Set **Show on website** to **Yes** to show it as a review on the website (only if the buyer ticked "OK to post"). Only their first name is shown. |
-| **Settings** | The email that gets notified, and your studio name. |
-
-**Videos:** the website takes videos up to 25 MB each (about 30 seconds from a phone).
-For longer videos, buyers can paste a Google Drive or Google Photos link in the feedback form.
+| **Proofs** | Type (Payment, Delivery, Pick-up), booth, caption, date, links to the files |
+| **Feedback** | Buyer's name, booth, stars, what they said, date, links to the files |
+| **Settings** | Your owner code and studio name |
 
 **After changing `Code.gs`:** Deploy → Manage deployments → edit (pencil) → Version: **New version** → Deploy.
 The web app URL stays the same.

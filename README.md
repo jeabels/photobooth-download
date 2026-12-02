@@ -4,4 +4,4 @@ The public website for Snaps Photobooth: the guest download page, the sales page
 
 © 2026 Snaps Studio. All rights reserved. See [LICENSE](LICENSE).
 
-- `booth/`: the Snaps Studio website for selling photobooths (Receipt, Colour with Canon SELPHY, and Dual): package prices, demos, orders, and uploads for order details, proof of payment, proof of delivery or pick-up, and feedback. Setup: `booth/google-sheet/SETUP.md`.
+- `booth/`: the Snaps Studio website for selling photobooths (Receipt, Colour with Canon SELPHY, and Dual): packages with prices and inclusions, demos, proof of transactions and buyer feedback. Proof and feedback are uploaded on `booth/owner/`. Setup: `booth/google-sheet/SETUP.md`.
