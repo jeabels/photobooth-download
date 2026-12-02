@@ -30,7 +30,7 @@
    and STUDIO.feedback.
    ========================================================================== */
 :root{
-  --brand:#8B1414; --on-brand:#FFFFFF; --on-accent:var(--on-brand);
+  --brand:#8D0A0D; --on-brand:#FFFFFF; --on-accent:var(--on-brand);
   --paper:#FFFFFF; --paper-2:color-mix(in srgb,var(--brand) 5%,#FFFFFF); --card:#FFFFFF; --receipt:#FFFEFA;
   --ink:#1F1515; --sub:#6F6262; --line:color-mix(in srgb,var(--brand) 16%,transparent);
   --accent:var(--brand); --good:#2F6B4A;
@@ -38,16 +38,8 @@
   --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --mono:'Space Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#150E0E; --paper-2:color-mix(in srgb,var(--brand) 14%,#150E0E); --card:#211717; --ink:#F7EFEF; --sub:#C1AEAE;
-    --line:rgba(247,239,239,.14); --accent:color-mix(in srgb,var(--brand) 62%,#FFFFFF); --on-accent:#1F1515; --good:#6FBF8E;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#150E0E; --paper-2:color-mix(in srgb,var(--brand) 14%,#150E0E); --card:#211717; --ink:#F7EFEF; --sub:#C1AEAE;
-  --line:rgba(247,239,239,.14); --accent:color-mix(in srgb,var(--brand) 62%,#FFFFFF); --on-accent:#1F1515; --good:#6FBF8E;
-}
+/* One look everywhere: the brand is red on white, so the page stays light even in dark mode. */
+:root{color-scheme:light}
 
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -496,7 +488,7 @@ var STUDIO = {
   brandLine: "by Snaps Studio",          /* the line under it */
   tagline: "Receipt, colour and dual photobooths for sale.",
   announcement: "",                      /* a strip across the top, e.g. "Holiday sale: ₱2,000 off until Dec 31". Empty hides it. */
-  color: "#8B1414",                      /* main colour */
+  color: "#8D0A0D",                      /* main colour */
   logo: "brand/logo.webp",
   area: "Metro Manila",
   mobile: "09562086962",                 /* shown as a call / text button; empty hides it */

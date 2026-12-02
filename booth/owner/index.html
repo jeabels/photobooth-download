@@ -20,16 +20,13 @@
    To take something off the website, set "Show on website" to No in the sheet.
    ========================================================================== */
 :root{
-  --paper:#FBF6F6; --paper-2:#F3E7E7; --card:#FFFFFF; --ink:#1F1515; --sub:#6F6262; --line:rgba(139,20,20,.16);
-  --accent:#8B1414; --good:#2F6B4A;
+  --paper:#FBF6F6; --paper-2:#F3E7E7; --card:#FFFFFF; --ink:#1F1515; --sub:#6F6262; --line:rgba(141,10,13,.16);
+  --accent:#8D0A0D; --good:#2F6B4A;
   --display:'Noto Serif Display',Didot,Georgia,serif;
   --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --mono:'Montserrat',system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--paper:#150E0E;--paper-2:#2A1C1C;--card:#211717;--ink:#F7EFEF;--sub:#C1AEAE;--line:rgba(247,239,239,.14);--accent:#D9706B;--good:#6FBF8E}
-}
-:root[data-theme="dark"]{--paper:#150E0E;--paper-2:#2A1C1C;--card:#211717;--ink:#F7EFEF;--sub:#C1AEAE;--line:rgba(247,239,239,.14);--accent:#D9706B;--good:#6FBF8E}
+:root{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);
@@ -376,9 +373,9 @@ h2{font-family:var(--display);font-stretch:62.5%;font-weight:600;font-size:30px;
   });
 
   /* ---- website settings ---- */
-  var COLOURS = [['#8B1414', 'RESIBOOTH red'], ['#6E1423', 'Wine'], ['#B23A48', 'Rose'], ['#C2185B', 'Pink'], ['#1F2A44', 'Navy'], ['#2F4F3A', 'Forest'], ['#1F1515', 'Black']];
+  var COLOURS = [['#8D0A0D', 'RESIBOOTH red'], ['#6E1423', 'Wine'], ['#B23A48', 'Rose'], ['#C2185B', 'Pink'], ['#1F2A44', 'Navy'], ['#2F4F3A', 'Forest'], ['#1F1515', 'Black']];
   var DEMOS = [['', 'No demo'], ['Receipt', 'Receipt demo'], ['Colour', 'Colour demo'], ['Dual', 'Dual demo']];
-  var site = {}, pks = [], colour = '#8B1414', logoFile = null, loaded = false;
+  var site = {}, pks = [], colour = '#8D0A0D', logoFile = null, loaded = false;
   function snote(t, c){ note('s-note-msg', t, c); }
   function paintSwatches(){
     var host = $('swatches'); host.innerHTML = '';
@@ -443,7 +440,7 @@ h2{font-family:var(--display);font-stretch:62.5%;font-weight:600;font-size:30px;
       $('s-announce').value = site.announcement || ''; $('s-note').value = site.ratesNote || '';
       $('s-mobile').value = site.mobile || ''; $('s-ig').value = site.instagram || ''; $('s-fb').value = site.facebookUrl || ''; $('s-msg').value = site.messenger || '';
       if(site.logo) $('s-logo-img').src = site.logo;
-      colour = site.color || '#8B1414'; paintSwatches();
+      colour = site.color || '#8D0A0D'; paintSwatches();
       pks = (d.packages || []).map(function(p){ return { name: p.name, price: p.price == null ? '' : p.price, was: p.was == null ? '' : p.was, prints: p.prints, items: p.items || [], bestFor: p.bestFor, demo: p.demo || '', show: p.show !== false, popular: !!p.popular }; });
       drawPackages();
       snote('');

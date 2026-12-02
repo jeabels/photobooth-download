@@ -34,7 +34,7 @@ var SITE_KEYS = [
   ['Brand line', 'brandLine', 'by Snaps Studio'],
   ['Tagline', 'tagline', 'Receipt, colour and dual photobooths for sale.'],
   ['Announcement', 'announcement', ''],
-  ['Main colour', 'color', '#8B1414'],
+  ['Main colour', 'color', '#8D0A0D'],
   ['Logo', 'logo', ''],
   ['Price note', 'ratesNote', 'Prices are for the booth set. Delivery outside Metro Manila is quoted separately.'],
   ['Messenger', 'messenger', '100095276233681'],
