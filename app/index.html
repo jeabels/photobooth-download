@@ -182,6 +182,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
         <button type="button" data-demo="demo-voucher/" aria-pressed="false">V5 · Vouchers</button>
         <button type="button" data-demo="demo-duo/" aria-pressed="false">V6 · Receipt + Colour</button>
         <button type="button" data-demo="demo-l8050/" aria-pressed="false">V6.1 · Receipt + Colour (Epson L8050 / L5290)</button>
+        <button type="button" data-demo="demo-toon/" aria-pressed="false">V6.2 · Receipt + Colour with Toon Twin</button>
         <button type="button" data-demo="demo-guestbook/" aria-pressed="false">V7 · Colour + Video</button>
         <button type="button" data-demo="demo-videobook/" aria-pressed="false">V8 · Video guest book</button>
         <button type="button" data-demo="demo-epson/" aria-pressed="false">V9 · Windows + Epson</button>
@@ -206,7 +207,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
 <section class="band" id="versions">
   <div class="wrap">
     <h2>Six versions. Pick the one that fits your booth.</h2>
-    <p class="intro">All of them have the core booth: layouts, stickers, printing, QR digital copies, sales and event mode. Version 1.5 is Version 1 printing on stickers (Phomemo PM-241-BT), Version 3 is the newest app, Version 4 is the same app under your own name, Version 5 adds voucher codes to cash and GCash, Version 6 adds colour prints on a DNP DS620A or a Canon SELPHY CP1500, Version 6.1 is Version 6 with its colour prints on an Epson L8050 or L5290 (4×6 up to A4), Version 7 is made for events: colour prints plus a video guest book, Version 8 is the video guest book on its own, with no printer, Version 9 runs on a Windows computer and prints on any Epson printer, old models too, Version 10 is a colour photo booth for the Canon SELPHY CP1500 or CP1300, Version 11 is Version 6 with its colour prints on a Brother DCP-T420W ink-tank printer over Wi-Fi, and Version 12 is Version 2 with payments through your Bayad Gate merchant account, and Version 13 is Version 6 with photos from a real camera (Canon or Sony on USB, or any camera through a capture card).</p>
+    <p class="intro">All of them have the core booth: layouts, stickers, printing, QR digital copies, sales and event mode. Version 1.5 is Version 1 printing on stickers (Phomemo PM-241-BT), Version 3 is the newest app, Version 4 is the same app under your own name, Version 5 adds voucher codes to cash and GCash, Version 6 adds colour prints on a DNP DS620A or a Canon SELPHY CP1500, Version 6.1 is Version 6 with its colour prints on an Epson L8050 or L5290 (4×6 up to A4), Version 6.2 is Version 6 with Toon Twin: guests can have their photos drawn as an anime star, a comic hero, a pencil portrait and more, Version 7 is made for events: colour prints plus a video guest book, Version 8 is the video guest book on its own, with no printer, Version 9 runs on a Windows computer and prints on any Epson printer, old models too, Version 10 is a colour photo booth for the Canon SELPHY CP1500 or CP1300, Version 11 is Version 6 with its colour prints on a Brother DCP-T420W ink-tank printer over Wi-Fi, and Version 12 is Version 2 with payments through your Bayad Gate merchant account, and Version 13 is Version 6 with photos from a real camera (Canon or Sony on USB, or any camera through a capture card).</p>
     <div class="versions">
       <div class="version">
         <span class="tag">Version 1</span>
@@ -310,6 +311,19 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
         </ul>
         <p class="for"><b>Best for</b> booths that want receipts and photo-quality colour prints, in any size up to A4, from an Epson ink-tank printer.</p>
         <a class="btn ghost small" href="demo-l8050/" target="_blank" rel="noopener">Try Version 6.1</a>
+      </div>
+      <div class="version">
+        <span class="tag">Version 6.2</span>
+        <h3>Receipt + Colour · Toon Twin</h3>
+        <ul>
+          <li>Everything in Version 6: receipt strips on a thermal printer and colour strips on a DNP DS620A or Canon SELPHY, chosen by the guest after Start</li>
+          <li><b>Toon Twin</b>: after the last shot, guests see themselves drawn again and pick a look: <b>Anime Star, Comic Hero, Pencil Portrait, Pop Icon, Dreamy Paint or 8-Bit Buddy</b>, or keep the photos real</li>
+          <li>Drawn on the tablet in seconds: no internet and no extra fees; the look goes on the print, the QR copy and the B&amp;W strip</li>
+          <li>Choose which looks guests see; Pencil Portrait and Comic Hero shine on receipt paper</li>
+          <li>Event mode with print again, QR digital copies, and cash, GCash or vouchers</li>
+        </ul>
+        <p class="for"><b>Best for</b> booths that want a surprise guests talk about: the same photo, as a cartoon, a comic or a sketch.</p>
+        <a class="btn ghost small" href="demo-toon/" target="_blank" rel="noopener">Try Version 6.2</a>
       </div>
       <div class="version">
         <span class="tag">Version 7</span>
@@ -460,6 +474,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
               <label><input type="radio" name="edition" value="voucher"><span>Version 5 · Vouchers<small>cash, GCash &amp; voucher codes</small></span></label>
               <label><input type="radio" name="edition" value="duo"><span>Version 6 · Receipt + Colour<small>thermal printer &amp; DNP DS620A or Canon SELPHY</small></span></label>
               <label><input type="radio" name="edition" value="l8050"><span>Version 6.1 · Receipt + Colour (Epson)<small>thermal printer &amp; Epson L8050 or L5290</small></span></label>
+              <label><input type="radio" name="edition" value="toon"><span>Version 6.2 · Receipt + Colour with Toon Twin<small>photos drawn as anime, comic, pencil and more</small></span></label>
               <label><input type="radio" name="edition" value="guestbook"><span>Version 7 · Colour + Video guest book<small>for events: colour prints &amp; video messages</small></span></label>
               <label><input type="radio" name="edition" value="videobook"><span>Version 8 · Video guest book<small>video messages only, no printer</small></span></label>
               <label><input type="radio" name="edition" value="epson"><span>Version 9 · Windows + Epson<small>Windows app, any Epson printer</small></span></label>
