@@ -77,6 +77,13 @@ main{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:c
 [aria-disabled="true"]{opacity:.4;pointer-events:none}
 .hint{color:var(--sub);font-size:13px;margin-top:6px;max-width:300px;min-height:40px}
 .hint.done{color:var(--ink);font-weight:600}
+/* ---- colour filters the guest picks (colour copy only) ---- */
+.looks{width:100%;max-width:360px;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:-6px 0 12px;scrollbar-width:none}
+.looks::-webkit-scrollbar{display:none}
+.looks button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px var(--font-body);
+  padding:7px 13px;border-radius:999px;cursor:pointer}
+.looks button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.looks-label{font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:-4px 0 8px}
 footer{margin-top:auto;padding-top:28px;font-size:12px;color:var(--sub);opacity:.8}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
@@ -97,6 +104,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     <button type="button" data-v="g" aria-pressed="false" id="gif-btn" hidden>GIF</button>
   </div>
 
+  <div class="looks-label" id="looks-label" hidden>Pick a colour filter</div>
+  <div class="looks" id="looks" role="group" aria-label="Colour filter" hidden></div>
   <div class="print" id="print"><div class="placeholder loading">Loading your photo…</div></div>
 
   <div class="actions">
@@ -160,6 +169,68 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     gradient:[999,0,'gradient'], retro:[6,1,'retro'], ticket:[6,1], halo:[999], minimal:[12,0,'ring'], stamp:[4,1,'frame']
   };
 
+  /* The booth's colour looks (same names and CSS as on the tablet). The guest
+     picks one for the colour copy; the saved file gets it too. */
+  var LOOKS = [
+    ['none','Original','none'], ['vivid','Vivid','saturate(1.35) contrast(1.08)'],
+    ['warm','Warm','sepia(.2) saturate(1.25) brightness(1.03)'], ['cool','Cool','hue-rotate(-12deg) saturate(1.1) brightness(1.02)'],
+    ['blue','Blue','grayscale(1) sepia(1) hue-rotate(180deg) saturate(2.2) brightness(.95)'],
+    ['rosy','Rosy','sepia(.25) hue-rotate(-30deg) saturate(1.4) brightness(1.04)'],
+    ['vintage','Vintage','sepia(.5) contrast(.9) brightness(1.06) saturate(.85)'], ['faded','Faded','contrast(.82) brightness(1.1) saturate(.8)'],
+    ['dark','Dark','brightness(.78) contrast(1.25) saturate(.95)'], ['gloomy','Gloomy','saturate(.4) brightness(.88) contrast(1.08) hue-rotate(-8deg)'],
+    ['grey','Grey','grayscale(1) contrast(1.08)']
+  ];
+  var look = LOOKS[0];
+  /* The CSS filter functions as one colour matrix (Filter Effects spec), so the
+     saved photo matches the preview on every phone, iPhone included. */
+  function lookMatrix(css){
+    var M = [1,0,0,0, 0,1,0,0, 0,0,1,0];      // 3 rows of [r g b offset]
+    var mul = function(A){
+      var R = [];
+      for (var i = 0; i < 3; i++) for (var j = 0; j < 4; j++){
+        var v = (j === 3 ? A[i * 4 + 3] : 0);
+        for (var k = 0; k < 3; k++) v += A[i * 4 + k] * M[k * 4 + j];
+        R.push(v);
+      }
+      M = R;
+    };
+    (css.match(/[a-z-]+\([^)]*\)/g) || []).forEach(function(f){
+      var name = f.slice(0, f.indexOf('(')), a = parseFloat(f.slice(f.indexOf('(') + 1));
+      if (name === 'grayscale'){ var g = 1 - Math.min(1, a);
+        mul([.2126 + .7874 * g, .7152 - .7152 * g, .0722 - .0722 * g, 0, .2126 - .2126 * g, .7152 + .2848 * g, .0722 - .0722 * g, 0, .2126 - .2126 * g, .7152 - .7152 * g, .0722 + .9278 * g, 0]); }
+      else if (name === 'sepia'){ var s2 = 1 - Math.min(1, a);
+        mul([.393 + .607 * s2, .769 - .769 * s2, .189 - .189 * s2, 0, .349 - .349 * s2, .686 + .314 * s2, .168 - .168 * s2, 0, .272 - .272 * s2, .534 - .534 * s2, .131 + .869 * s2, 0]); }
+      else if (name === 'saturate'){
+        mul([.213 + .787 * a, .715 - .715 * a, .072 - .072 * a, 0, .213 - .213 * a, .715 + .285 * a, .072 - .072 * a, 0, .213 - .213 * a, .715 - .715 * a, .072 + .928 * a, 0]); }
+      else if (name === 'hue-rotate'){ var r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r);
+        mul([.213 + c * .787 - n * .213, .715 - c * .715 - n * .715, .072 - c * .072 + n * .928, 0,
+             .213 - c * .213 + n * .143, .715 + c * .285 + n * .140, .072 - c * .072 - n * .283, 0,
+             .213 - c * .213 - n * .787, .715 - c * .715 + n * .715, .072 + c * .928 + n * .072, 0]); }
+      else if (name === 'brightness') mul([a,0,0,0, 0,a,0,0, 0,0,a,0]);
+      else if (name === 'contrast'){ var o = (.5 - .5 * a) * 255; mul([a,0,0,o, 0,a,0,o, 0,0,a,o]); }
+    });
+    return M;
+  }
+  function filtered(blob, css){
+    return new Promise(function(ok, no){
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function(){
+        var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        var x = c.getContext('2d'); x.drawImage(im, 0, 0); URL.revokeObjectURL(url);
+        var d = x.getImageData(0, 0, c.width, c.height), p = d.data, M = lookMatrix(css);
+        for (var i = 0; i < p.length; i += 4){
+          var r = p[i], g = p[i + 1], b = p[i + 2];
+          p[i]     = M[0] * r + M[1] * g + M[2] * b + M[3];
+          p[i + 1] = M[4] * r + M[5] * g + M[6] * b + M[7];
+          p[i + 2] = M[8] * r + M[9] * g + M[10] * b + M[11];
+        }
+        x.putImageData(d, 0, 0);
+        c.toBlob(function(out){ out ? ok(out) : no(new Error('no image')); }, 'image/jpeg', .93);
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); no(new Error('image')); };
+      im.src = url;
+    });
+  }
   var q = new URLSearchParams(location.search);
   var clean = function(v, re){ return (q.get(v) || '').replace(re, ''); };
   var ref = clean('r', /[^a-z0-9]/gi);
@@ -251,7 +322,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function ext(v){ return v === 'v' ? videoExt : v === 'g' ? '.gif' : '.jpg'; }
-  function fileName(){ return (top ? top.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' : variant === 'v' ? 'video-' : 'photo-strip-') + id + (variant === 'b' ? '-bw' : variant === 'g' ? '-gif' : '') + ext(variant); }
+  function fileName(){ return (top ? top.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' : variant === 'v' ? 'video-' : 'photo-strip-') + id + (variant === 'b' ? '-bw' : variant === 'g' ? '-gif' : '') + (variant === 'c' && look[0] !== 'none' ? '-' + look[0] : '') + ext(variant); }
   function mime(){ return variant === 'v' ? (videoExt === '.webm' ? 'video/webm' : 'video/mp4') : variant === 'g' ? 'image/gif' : 'image/jpeg'; }
   var what = variant === 'v' ? 'video' : 'photo';
   function photoUrl(v){ return 'https://' + ref + '.supabase.co/storage/v1/object/public/' + bucket + '/p/' + id + '-' + v + ext(v); }
@@ -259,8 +330,26 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   function downloadUrl(){ return photoUrl(variant) + '?download=' + encodeURIComponent(fileName()); }
   function enable(on){ save.setAttribute('aria-disabled', String(!on)); open.setAttribute('aria-disabled', String(!on)); }
 
+  function paintLooks(){
+    var on = variant === 'c' && ref && id;
+    looksBox.hidden = !on; document.getElementById('looks-label').hidden = !on;
+    looksBox.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.id === look[0])); });
+  }
+  var looksBox = document.getElementById('looks');
+  LOOKS.forEach(function(l){
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.id = l[0]; b.textContent = l[1];
+    b.onclick = function(){
+      look = l; paintLooks();
+      var im = print.querySelector('img');
+      if (im && variant === 'c') im.style.filter = l[2] === 'none' ? '' : l[2];
+      hint.className = 'hint';
+      hint.textContent = l[0] === 'none' ? (ios ? 'Tap Save, then choose “Save Image”.' : 'Tap Save to keep it on your phone.') : l[1] + ' filter on. Tap Save to keep it with this filter.';
+    };
+    looksBox.appendChild(b);
+  });
   function show(v){
     variant = v;
+    paintLooks();
     document.querySelectorAll('.switch button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
     enable(false);
     if (!ref || !id){
@@ -280,6 +369,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     }
     var loaded = function(){
       print.innerHTML = '';
+      if (v === 'c') img.style.filter = look[2] === 'none' ? '' : look[2];
       print.appendChild(img);
       open.href = photoUrl(variant);
       save.href = downloadUrl();
@@ -311,7 +401,36 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
   /* iPhone saves to Photos through the share sheet's "Save Image";
      everywhere else the download link saves straight to the phone. */
+  /* The photo with the chosen filter, made on the phone. */
+  function lookedBlob(){
+    return fetch(photoUrl('c')).then(function(r){ if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+      .then(function(b){ return filtered(b, look[2]); });
+  }
+  open.addEventListener('click', function(e){
+    if (variant !== 'c' || look[0] === 'none') return;
+    e.preventDefault();
+    var w = window.open('', '_blank');
+    lookedBlob().then(function(b){ var u = URL.createObjectURL(b); if (w) w.location.href = u; else location.href = u; })
+      .catch(function(){ if (w) w.location.href = photoUrl('c'); });
+  });
   save.onclick = function(e){
+    if (variant === 'c' && look[0] !== 'none'){
+      e.preventDefault();
+      hint.className = 'hint'; hint.textContent = 'Adding the ' + look[1] + ' filter…';
+      lookedBlob().then(function(blob){
+        var file = new File([blob], fileName(), { type:'image/jpeg' });
+        if (ios && navigator.canShare && navigator.canShare({ files:[file] })){
+          return navigator.share({ files:[file] }).then(function(){ hint.textContent = 'Saved. You’ll find it in Photos.'; hint.className = 'hint done'; }, function(){ hint.textContent = ''; });
+        }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+        document.body.appendChild(a); a.click(); a.remove();
+        hint.textContent = 'Saved with the ' + look[1] + ' filter. Look in Downloads or your Gallery.'; hint.className = 'hint done';
+      }).catch(function(){
+        hint.textContent = 'The filter could not be added on this phone. Saving the original instead.';
+        location.href = downloadUrl();
+      });
+      return;
+    }
     if (!ios){
       hint.textContent = 'Saved to your phone. Look in Downloads or your Gallery.';
       hint.className = 'hint done';
