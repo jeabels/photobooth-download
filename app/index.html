@@ -535,6 +535,10 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--sub);fon
           <div><label for="f-code">6-digit code</label>
             <input id="f-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></div>
         </div>
+        <div class="pick" style="margin:4px 0 12px">
+          <label><input type="radio" name="dl-platform" value="android"><span>Android tablet</span></label>
+          <label><input type="radio" name="dl-platform" value="windows"><span>Windows laptop<small>Version 14 and Snaps Pro</small></span></label>
+        </div>
         <button class="btn" type="submit" id="code-btn">Download the app</button>
         <p class="msg" id="code-msg"></p>
         <div class="install" id="install" hidden>
@@ -666,13 +670,15 @@ var SELLER = {
 
   /* Step 2 — code */
   $('f-code').oninput = function(){ this.value = this.value.replace(/\D/g, '').slice(0, 6); };
+  (function(){ var r = document.querySelector('input[name=dl-platform][value=' + (/Windows/i.test(navigator.userAgent) ? 'windows' : 'android') + ']'); if (r) r.checked = true; })();
   $('code-form').onsubmit = function(e){
     e.preventDefault();
     var code = $('f-code').value.trim();
     if (!/^\d{6}$/.test(code)){ say($('code-msg'), 'The code is 6 digits.', 'bad'); $('f-code').focus(); return; }
     var btn = $('code-btn');
     btn.disabled = true; btn.textContent = 'Checking…'; say($('code-msg'), '');
-    call({ action:'verify', code:code })
+    var plat = (document.querySelector('input[name=dl-platform]:checked') || {}).value || (/Windows/i.test(navigator.userAgent) ? 'windows' : 'android');
+    call({ action:'verify', code:code, platform:plat })
       .then(function(body){
         say($('code-msg'), 'Code accepted. Your download is starting.', 'good');
         var windows = /\.exe$/i.test(body.file || '');
