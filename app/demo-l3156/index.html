@@ -627,9 +627,25 @@ body.land #screen-result .land-side{justify-content:flex-start}
 body.land #screen-camera .land-side{flex:0 0 calc(var(--u)*150);justify-content:center;align-items:center;text-align:center}
 body.land #screen-camera .land-main{flex:1}
 body.land #screen-review .land-side .actions{margin-top:auto}
-body.land .kind-grid{max-width:calc(var(--u)*620);margin:0 auto}
-body.land .kind-grid.three{grid-template-columns:repeat(3,1fr);max-width:none}
+/* The last screen's right column fits the screen height: a slightly smaller
+   single QR, tighter card, and no date line (it is on the strip already). */
+body.land #screen-result .land-side{gap:calc(var(--u)*7)}
+body.land #screen-result .qr-card{gap:calc(var(--u)*6);padding:calc(var(--u)*9) calc(var(--u)*12) calc(var(--u)*8)}
+body.land #screen-result .qr-pair.one .qr-box{width:calc(var(--u)*104);height:calc(var(--u)*104)}
+body.land #screen-result .qr-pair.three:not(.one) .qr-box{width:calc(var(--u)*76);height:calc(var(--u)*76)}
+body.land #screen-result .qr-meta{display:none}
+body.land #screen-result .qr-looks{padding-top:calc(var(--u)*6);gap:calc(var(--u)*4)}
+body.land #screen-result .qr-looks .look-chip img,body.land #screen-result .qr-looks .look-chip i{width:calc(var(--u)*34);height:calc(var(--u)*34)}
+/* Receipt or colour: the cards fill the height left under the title, and the
+   picture in each card shrinks to fit, so the words and price stay on screen. */
+body.land .kind-grid{max-width:calc(var(--u)*560);margin:calc(var(--u)*10) auto 0;grid-template-rows:minmax(0,1fr);
+  align-content:stretch;max-height:calc(var(--u)*330)}
+body.land .kind-grid.three{grid-template-columns:repeat(3,1fr);max-width:calc(var(--u)*720)}
 body.land .kind-grid.three #kind-video{grid-column:auto;display:flex}
+body.land .kind-card{min-height:0;padding:calc(var(--u)*12);gap:calc(var(--u)*6)}
+body.land .kind-art,body.land .kind-grid.three .kind-art,body.land .kind-grid.three #kind-video .kind-art{flex:1 1 0;min-height:0;aspect-ratio:auto;width:100%}
+body.land .kind-art svg{width:auto;height:46%;max-width:46%}
+body.land .kind-card b{font-size:calc(var(--u)*17)}
 body.land .grid{grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*128),1fr))}
 body.land .picker{padding-bottom:calc(var(--u)*8)}
 body.land #screen-payment > :not(.appbar){max-width:calc(var(--u)*520);width:100%;margin-left:auto;margin-right:auto}
