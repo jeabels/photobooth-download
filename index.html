@@ -14,7 +14,8 @@
 
    One page serves every booth. The link carries everything it needs:
      r   Supabase project ref        b   bucket          id  strip id
-     v   c | b (colour or B&W)
+     v   c | b | g (colour, B&W or GIF), or a: every copy on one page
+     g   1 when the strip also has a GIF (a=b: it is a Boomerang)
      n   header top line             s   header bottom line
      f   header typeface (index)     c   header colour (hex, no #)
      t   booth theme id              k   start-button style
@@ -84,6 +85,21 @@ main{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:c
   padding:7px 13px;border-radius:999px;cursor:pointer}
 .looks button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .looks-label{font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:-4px 0 8px}
+/* ---- every copy on one page (v=a: the booth's single QR) ---- */
+.copies{width:100%;display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:22px}
+.copy{width:min(300px,100%);display:flex;flex-direction:column;align-items:center}
+.copy-title{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);margin-bottom:10px}
+.copy .print{width:100%}
+.copy .actions{width:100%;margin-top:16px}
+.copy .hint{min-height:0}
+.copy-row{width:min(330px,100%);display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.copy-row.single{grid-template-columns:1fr;width:min(300px,100%)}
+.copy-row .copy{width:100%}
+.copy-row:not(.single) .print{padding:6px}
+.copy-row:not(.single) .save{padding:12px 8px;font-size:14px}
+.copy-row:not(.single) .full{padding:8px 4px;font-size:13px}
+.copy-row:not(.single) .placeholder{font-size:12px;padding:10px}
+.copy-row .hint{font-size:12px}
 footer{margin-top:auto;padding-top:28px;font-size:12px;color:var(--sub);opacity:.8}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
@@ -237,6 +253,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
   var bucket = clean('b', /[^a-z0-9_-]/gi) || 'photos';
   var id = clean('id', /[^a-z0-9-]/gi);
   var variant = q.get('v') === 'b' ? 'b' : q.get('v') === 'g' ? 'g' : q.get('v') === 'v' ? 'v' : 'c';
+  /* v=a: the booth's single QR. The colour, black & white and GIF copies all
+     show here, each with its own Save button. */
+  var all = q.get('v') === 'a';
   /* v=v: a Snaps Pro video message, x=m (MP4) or x=w (WebM). It has no other versions. */
   var videoExt = q.get('x') === 'w' ? '.webm' : '.mp4';
   if (variant === 'v'){
@@ -322,8 +341,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function ext(v){ return v === 'v' ? videoExt : v === 'g' ? '.gif' : '.jpg'; }
-  function fileName(){ return (top ? top.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' : variant === 'v' ? 'video-' : 'photo-strip-') + id + (variant === 'b' ? '-bw' : variant === 'g' ? '-gif' : '') + (variant === 'c' && look[0] !== 'none' ? '-' + look[0] : '') + ext(variant); }
-  function mime(){ return variant === 'v' ? (videoExt === '.webm' ? 'video/webm' : 'video/mp4') : variant === 'g' ? 'image/gif' : 'image/jpeg'; }
+  function fileNameFor(v, lk){ return (top ? top.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' : v === 'v' ? 'video-' : 'photo-strip-') + id + (v === 'b' ? '-bw' : v === 'g' ? '-gif' : '') + (v === 'c' && lk && lk[0] !== 'none' ? '-' + lk[0] : '') + ext(v); }
+  function fileName(){ return fileNameFor(variant, look); }
+  function mimeFor(v){ return v === 'v' ? (videoExt === '.webm' ? 'video/webm' : 'video/mp4') : v === 'g' ? 'image/gif' : 'image/jpeg'; }
+  function mime(){ return mimeFor(variant); }
   var what = variant === 'v' ? 'video' : 'photo';
   function photoUrl(v){ return 'https://' + ref + '.supabase.co/storage/v1/object/public/' + bucket + '/p/' + id + '-' + v + ext(v); }
   /* Supabase serves the file as a download when ?download= is added. */
@@ -406,56 +427,140 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
     return fetch(photoUrl('c')).then(function(r){ if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
       .then(function(b){ return filtered(b, look[2]); });
   }
-  open.addEventListener('click', function(e){
-    if (variant !== 'c' || look[0] === 'none') return;
+  /* The colour copy opened with the chosen filter, made on the phone. */
+  function openLooked(e){
+    if (look[0] === 'none') return;
     e.preventDefault();
     var w = window.open('', '_blank');
     lookedBlob().then(function(b){ var u = URL.createObjectURL(b); if (w) w.location.href = u; else location.href = u; })
       .catch(function(){ if (w) w.location.href = photoUrl('c'); });
-  });
-  save.onclick = function(e){
-    if (variant === 'c' && look[0] !== 'none'){
+  }
+  open.addEventListener('click', function(e){ if (variant === 'c') openLooked(e); });
+  /* Saves copy v; hn is the line under its button. */
+  function savePhoto(e, v, hn){
+    if (v === 'c' && look[0] !== 'none'){
       e.preventDefault();
-      hint.className = 'hint'; hint.textContent = 'Adding the ' + look[1] + ' filter…';
+      var lk = look, name = fileNameFor('c', lk);
+      hn.className = 'hint'; hn.textContent = 'Adding the ' + lk[1] + ' filter…';
       lookedBlob().then(function(blob){
-        var file = new File([blob], fileName(), { type:'image/jpeg' });
+        var file = new File([blob], name, { type:'image/jpeg' });
         if (ios && navigator.canShare && navigator.canShare({ files:[file] })){
-          return navigator.share({ files:[file] }).then(function(){ hint.textContent = 'Saved. You’ll find it in Photos.'; hint.className = 'hint done'; }, function(){ hint.textContent = ''; });
+          return navigator.share({ files:[file] }).then(function(){ hn.textContent = 'Saved. You’ll find it in Photos.'; hn.className = 'hint done'; }, function(){ hn.textContent = ''; });
         }
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
-        hint.textContent = 'Saved with the ' + look[1] + ' filter. Look in Downloads or your Gallery.'; hint.className = 'hint done';
+        hn.textContent = 'Saved with the ' + lk[1] + ' filter. Look in Downloads or your Gallery.'; hn.className = 'hint done';
       }).catch(function(){
-        hint.textContent = 'The filter could not be added on this phone. Saving the original instead.';
-        location.href = downloadUrl();
+        hn.textContent = 'The filter could not be added on this phone. Saving the original instead.';
+        location.href = photoUrl('c') + '?download=' + encodeURIComponent(fileNameFor('c'));
       });
       return;
     }
     if (!ios){
-      hint.textContent = 'Saved to your phone. Look in Downloads or your Gallery.';
-      hint.className = 'hint done';
+      hn.textContent = 'Saved to your phone. Look in Downloads or your Gallery.';
+      hn.className = 'hint done';
       return;
     }
     e.preventDefault();
-    fetch(photoUrl(variant)).then(function(r){
+    fetch(photoUrl(v)).then(function(r){
       if (!r.ok) throw new Error(String(r.status));
       return r.blob();
     }).then(function(blob){
-      var file = new File([blob], fileName(), { type: mime() });
+      var file = new File([blob], fileNameFor(v), { type: mimeFor(v) });
       if (navigator.canShare && navigator.canShare({ files:[file] })){
         return navigator.share({ files:[file] }).then(function(){
-          hint.textContent = 'Saved. You’ll find it in Photos.';
-          hint.className = 'hint done';
+          hn.textContent = 'Saved. You’ll find it in Photos.';
+          hn.className = 'hint done';
         }, function(){});
       }
-      location.href = photoUrl(variant);
-    }).catch(function(){ location.href = photoUrl(variant); });
-  };
+      location.href = photoUrl(v);
+    }).catch(function(){ location.href = photoUrl(v); });
+  }
+  save.onclick = function(e){ savePhoto(e, variant, hint); };
+
+  /* ---------- v=a: every copy on one page ---------- */
+  function makeCard(v, title, small){
+    var el = document.createElement('section');
+    el.className = 'copy';
+    el.innerHTML = '<div class="copy-title"></div><div class="print"><div class="placeholder loading">Loading…</div></div>' +
+      '<div class="actions"><a class="save" href="#" aria-disabled="true"></a>' +
+      '<a class="full" href="#" target="_blank" rel="noopener" aria-disabled="true">Open full size</a></div><p class="hint"></p>';
+    el.querySelector('.copy-title').textContent = title;
+    var pr = el.querySelector('.print'), sv = el.querySelector('.save'), op = el.querySelector('.full'), hn = el.querySelector('.hint');
+    sv.textContent = small ? 'Save' : 'Save to my phone';
+    if (shape[2]) sv.classList.add(shape[2]);
+    var tries = 0, timer = null;
+    var on = function(x){ sv.setAttribute('aria-disabled', String(!x)); op.setAttribute('aria-disabled', String(!x)); };
+    function load(){
+      if (!ref || !id){ pr.innerHTML = '<div class="placeholder">This link is incomplete. Scan the QR code at the booth again.</div>'; return; }
+      var im = new Image();
+      im.alt = v === 'b' ? 'Your photo strip in black and white' : v === 'g' ? 'Your ' + (animName === 'GIF' ? 'animated GIF' : animName) : 'Your photo strip in colour';
+      im.onload = function(){
+        pr.innerHTML = '';
+        if (v === 'c') im.style.filter = look[2] === 'none' ? '' : look[2];
+        pr.appendChild(im);
+        op.href = photoUrl(v);
+        sv.href = photoUrl(v) + '?download=' + encodeURIComponent(fileNameFor(v));
+        on(true);
+      };
+      im.onerror = function(){
+        if (expiresAt && Date.now() > expiresAt){
+          pr.innerHTML = '<div class="placeholder">This link has expired. Photos stay online for ' + keepText + ' after they are taken. Ask the booth if you need a copy.</div>';
+          return;
+        }
+        /* Just taken, or the booth lost its internet: keep looking. A GIF the
+           booth could not make stops after about three minutes. */
+        if (tries < (v === 'g' ? 36 : 120)){
+          pr.innerHTML = '<div class="placeholder loading">' + (small ? 'On its way…' : 'Your photo is on its way… this page updates by itself.') + '</div>';
+          tries++;
+          clearTimeout(timer);
+          timer = setTimeout(load, 5000);
+          return;
+        }
+        pr.innerHTML = '<div class="placeholder">' + (v === 'g' ? 'No ' + animName + ' for this strip.' : 'The booth hasn’t sent this photo yet. Keep this page and reload it later.') + '</div>';
+      };
+      im.src = photoUrl(v) + (tries ? '?w=' + tries : '');
+    }
+    sv.onclick = function(e){ savePhoto(e, v, hn); };
+    if (v === 'c') op.addEventListener('click', openLooked);
+    load();
+    return { el:el, print:pr, hint:hn };
+  }
+  function showAll(){
+    document.querySelector('.switch').style.display = 'none';
+    document.querySelector('.lede').textContent = 'Your copies are ready to keep.';
+    print.style.display = 'none';
+    document.querySelector('main > .actions').style.display = 'none';
+    hint.style.display = 'none';
+    var wrap = document.createElement('div');
+    wrap.className = 'copies';
+    document.querySelector('main').insertBefore(wrap, document.getElementById('thanks'));
+    var colour = makeCard('c', 'Colour', false);
+    wrap.appendChild(colour.el);
+    /* the colour filters sit on the colour copy */
+    colour.el.insertBefore(looksBox, colour.print);
+    colour.el.insertBefore(document.getElementById('looks-label'), looksBox);
+    document.getElementById('looks-label').textContent = 'Pick a filter';
+    var more = [];
+    if (q.get('m') !== '0') more.push(['b', 'Black & white']);
+    if (q.get('g') === '1') more.push(['g', animName]);
+    if (more.length){
+      var row = document.createElement('div');
+      row.className = 'copy-row' + (more.length === 1 ? ' single' : '');
+      more.forEach(function(x){ row.appendChild(makeCard(x[0], x[1], more.length > 1).el); });
+      wrap.appendChild(row);
+    }
+    /* the filter buttons work on the colour copy's photo and line */
+    print = colour.print; hint = colour.hint;
+    if (ios) hint.textContent = 'Tap Save, then choose “Save Image”.';
+    paintLooks();
+  }
 
   if (variant === 'v') hint.textContent = ios ? 'Tap Save, then choose “Save Video”.' : 'Nothing happened? Tap Open full size, then use the ⋮ menu to download.';
   else if (ios) hint.textContent = 'Tap Save, then choose “Save Image”. Or press and hold the photo.';
 
-  show(variant);
+  if (all){ variant = 'c'; showAll(); }
+  else show(variant);
 })();
 </script>
 </body>
